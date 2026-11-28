@@ -473,7 +473,7 @@ Para superar la asignatura en un curso académico, todas las entregas deben real
 
 # Rúbrica de evaluación
 
-La evaluación del proyecto personal se estructura en torno a 29 criterios agrupados en siete áreas. Cada criterio se valora como **No Satisfactorio**, **Satisfactorio** o **Sobresaliente**. La columna E1/E2/E3 indica en qué entregas se tiene en cuenta cada criterio.
+La evaluación del proyecto personal se estructura en torno a 30 criterios agrupados en ocho áreas. Cada criterio se valora como **No Satisfactorio**, **Satisfactorio** o **Sobresaliente**. La columna E1/E2/E3 indica en qué entregas se tiene en cuenta cada criterio.
 
 | # | Criterio | E1 | E2 | E3 |
 |---|---------|:--:|:--:|:--:|
@@ -513,6 +513,8 @@ La evaluación del proyecto personal se estructura en torno a 29 criterios agrup
 | | ***Seguimiento y dedicación*** | | | |
 | 28 | Uso de Google Sheet para control de dedicación | ✓ | ✓ | ✓ |
 | 29 | Coherencia entre horas dedicadas y trabajo realizado | ✓ | ✓ | ✓ |
+| | ***Revisión entre entregas*** | | | |
+| 30 | Incorporar los cambios solicitados por el profesor en la anterior entrega | | ✓ | ✓ |
 
 ---
 
@@ -814,3 +816,9 @@ Las fechas de la Google Sheet son verificables. Un registro reconstruido al fina
 - **Uso de Google Sheet para el control de dedicación.** La hoja debe estar activa desde el principio del proyecto, con entradas regulares que reflejen el progreso real, y debe estar **operativa y dar resultados coherentes**: sin valores `NA` y sin actividades incompletas (sin fecha de inicio, sin fecha de fin o sin minutos calculados). La memoria la lee automáticamente para generar el Anexo II — si la hoja no está bien configurada o tiene actividades a medio registrar, el documento puede no compilar o el Anexo II puede salir con huecos.
 
 - **Coherencia entre horas registradas y trabajo realizado.** Un proyecto muy elaborado con pocas horas registradas, o muchas horas con un resultado pobre, genera inconsistencias que el evaluador detecta. El registro de actividades debe ser acorde al nivel de desarrollo de cada fase CRISP-DM.
+
+---
+
+## Revisión entre entregas
+
+- **Incorporar los cambios solicitados por el profesor en la anterior entrega** *(Entregas 2 y 3).* Cada evaluación puede pedir cambios en apartados ya entregados, no solo dar el visto bueno a lo nuevo (recuadro *Las tres entregas del proyecto*, en *Qué tienes que entregar*). La entrega siguiente debe mostrar que esos comentarios se han tenido en cuenta: no basta con añadir los apartados nuevos si lo ya evaluado se deja sin corregir.
