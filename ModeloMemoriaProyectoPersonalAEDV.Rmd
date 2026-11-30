@@ -876,12 +876,9 @@ CONTENIDO ESPERADO:
    - Métricas de ajuste del ARIMA: RMSE, MAE y MASE (aedv_arima_accuracy()) y
      desviación típica de los residuos.
    - Tests de validación de los residuos: ¿se comportan como ruido blanco?
-     (aedv_tests_residuos()), junto con sus gráficos (ACF, histograma,
-     residuos frente al tiempo).
+     (aedv_tests_residuos()).
    - ¿Fue necesario usar STL + ARIMA o transformar la serie para mejorar los
      resultados del ARIMA? ¿Por qué?
-   - Si lo has usado, compara los métodos con la validación cruzada temporal
-     del libro (aedv_cv_arima(), aedv_cv_stl_arima()).
    - Si los residuos no se comportan como ruido blanco (por ejemplo, su
      varianza cambia con el tiempo), vuelve a Preparación o a Modelado,
      aplica el cambio (una transformación, STL + ARIMA...) y documenta la
