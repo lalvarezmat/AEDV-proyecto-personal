@@ -1305,6 +1305,11 @@ PAGINAS[[PAGINA_ID]] <- list(
 # FUNCIONES DE LA PLANTILLA (no dependen de la página)
 # ==============================================================================
 
+# MÍNIMO DE OBSERVACIONES DE UNA SERIE PARA AJUSTAR UN MODELO: el mismo que
+# exige AEDV a una serie anual (10 años). Con menos, el ARIMA no se puede
+# estimar; las series más cortas no se ofrecen en la página de predicción
+MIN_OBS <- 10
+
 # OPCIONES DE LOS CONTROLES, DEDUCIDAS DE CADA SERIE: del número de
 # observaciones y del periodo estacional (1 en una serie anual)
 opciones_de <- function(ts) {
@@ -1405,12 +1410,15 @@ local({
   # LONGITUD DE CADA SERIE (cada combinación de las keys), todas de una vez
   tabla    <- as_tibble(ts) |> mutate(across(all_of(col_keys), as.character))
   longitud <- tabla |> count(across(all_of(col_keys)))
-  # SERIES DEMASIADO CORTAS (menos de 12 observaciones) para ajustar un modelo:
-  # se quitan, y si se elige una, el cuadro de mandos lo explica
-  longitud <- longitud |> filter(n >= 12)
+  # SERIES DEMASIADO CORTAS (menos de MIN_OBS observaciones) para ajustar un
+  # modelo: se quitan, y si se elige una, el cuadro de mandos lo explica. Si no
+  # queda ninguna, el resto del cuadro de mandos funciona igual y esta página
+  # lo explica al pulsar «Calcular»
+  longitud <- longitud |> filter(n >= MIN_OBS)
   if (nrow(longitud) == 0) {
-    stop(aviso, "ninguna serie tiene al menos 12 observaciones: son demasiado pocas ",
-         "para ajustar un modelo.")
+    warning(aviso, "ninguna serie tiene al menos ", MIN_OBS, " observaciones: son ",
+            "demasiado pocas para ajustar un modelo, y la página no calculará nada.",
+            call. = FALSE)
   }
 
   # OPCIONES DE CADA DESPLEGABLE: los valores de cada key, en el orden de los datos
@@ -1444,7 +1452,11 @@ local({
   }
 
   # Serie de arranque: la de SERIE_INICIAL o, si no existe, la primera
-  if (!existe(pg$serie_inicial)) pg$serie_inicial <- unlist(longitud[1, col_keys])
+  # (si ninguna tiene observaciones suficientes, la primera de los datos)
+  if (!existe(pg$serie_inicial)) {
+    pg$serie_inicial <- unlist((if (nrow(longitud) > 0) longitud else tabla)[1, col_keys])
+  }
+  pg$sin_series <- nrow(longitud) == 0
 
   dato_presentado <- pg$atributo_dato_presentado
   pg$col_keys    <- col_keys
@@ -1539,8 +1551,13 @@ local({
       return(list(
         serie       = nombre,
         metodo      = metodo,
-        diagnostico = paste0("No hay datos suficientes de la combinación elegida (", nombre,
-                             "): hacen falta al menos 12 observaciones. Elige otra.")
+        diagnostico = if (pg$sin_series) {
+          paste0("Ninguna serie de estos datos tiene al menos ", MIN_OBS,
+                 " observaciones: son demasiado pocas para ajustar un modelo de predicción.")
+        } else {
+          paste0("No hay datos suficientes de la combinación elegida (", nombre,
+                 "): hacen falta al menos ", MIN_OBS, " observaciones. Elige otra.")
+        }
       ))
     }
 
