@@ -2364,7 +2364,7 @@ if (length(NIVELES) > 1) {
 ```
 
 ```{r}
-# todo el análisis, en un solo cálculo que comparten las 8 pestañas: solo se
+# todo el análisis, en un solo cálculo que comparten las 9 pestañas: solo se
 # recalcula al pulsar «Calcular». Devuelve una lista con cada paso y una
 # descripción de los controles elegidos (para los títulos)
 procesado_page_2 <- eventReactive(input$calcular_2, {
@@ -2449,8 +2449,16 @@ procesado_page_2 <- eventReactive(input$calcular_2, {
        normalizada = normalizada,
        pca = pca,
        k = k,
+       nivel = nivel_elegido, # para el mapa del k-means
        descripcion = paste(c(input$medida_2, sin_totales(unlist(fijos))), collapse = " · "), # para los títulos
        detalles = c(periodo_en_titulo(input$periodo_2), dato_presentado_en_titulo(input$dato_presentado_2)))
+})
+
+# k-means sobre las componentes que acumulan el 85 % de la varianza: lo
+# comparten las pestañas «k-means» y «k-means mapa»
+clusters_page_2 <- reactive({
+  resultado <- procesado_page_2()
+  aedv_kmeans(resultado$pca, k = resultado$k)
 })
 ```
 
@@ -2545,13 +2553,66 @@ renderPlotly({
 ```{r}
 renderPlotly({
   resultado <- procesado_page_2()
-
-  # k-means sobre las componentes que acumulan el 85 % de la varianza
-  clusters <- aedv_kmeans(resultado$pca, k = resultado$k)
-
-  aedv_kmeans_grafico(clusters,
+  aedv_kmeans_grafico(clusters_page_2(),
                       titulo = titulo_grafico(paste0("k-means (k = ", resultado$k, "): ", resultado$descripcion), resultado$detalles),
                       resaltar = intersect(RESALTAR, rownames(resultado$pca$x)), # solo las áreas que están en la tabla
                       dinamico = TRUE) # versión interactiva
+})
+```
+
+### k-means mapa
+
+```{r}
+# mapa coroplético con el grupo del k-means de cada área, con los mismos colores
+# que la pestaña «k-means». Se unen los grupos a la geometría, así cada grupo
+# queda con su polígono (un área sin polígono, como el total nacional, entra en
+# el k-means pero no sale en el mapa; un polígono sin grupo, sale en gris)
+renderLeaflet({
+  resultado <- procesado_page_2()
+  validate(need(resultado$nivel %in% NIVELES_MAPA, paste0(
+    "El nivel territorial ", resultado$nivel, " no tiene geometría para el mapa.")))
+  grupos_k <- paste("Grupo", seq_len(resultado$k)) # "Grupo 1", "Grupo 2"...
+
+  # grupo de cada área, con su código (el que casa con la geometría)
+  grupos <- aedv_kmeans_grupos(clusters_page_2()) |> # columnas elemento y grupo
+    left_join(DATOS |>
+                filter(nivel == resultado$nivel) |> # áreas del nivel del PCA
+                distinct(codigo, area),
+              by = c("elemento" = "area")) |>
+    transmute(codigo, grupo = factor(paste("Grupo", grupo), levels = grupos_k))
+  mapa <- GEOMETRIAS[[resultado$nivel]] |> # la geometría del nivel del PCA
+    left_join(grupos, by = "codigo")
+
+  # un color por grupo, los mismos que en el gráfico del k-means
+  paleta <- colorFactor(scales::hue_pal()(resultado$k), levels = grupos_k, na.color = "#d9d9d9")
+
+  # cuadro emergente de cada área: nombre y grupo
+  etiquetas <- paste0(
+    "<strong>", mapa$nombre, "</strong><br>",
+    ifelse(is.na(mapa$grupo), "Sin grupo (le faltan datos)", as.character(mapa$grupo))
+  ) |>
+    lapply(htmltools::HTML)
+
+  # título encima del mapa, como el de la pestaña «k-means»
+  titulo <- titulo_grafico(paste0("k-means (k = ", resultado$k, "): ", resultado$descripcion), resultado$detalles)
+
+  m <- leaflet(mapa) |>
+    addPolygons(fillColor = ~paleta(grupo), weight = 2, opacity = 1, color = "white",
+                dashArray = "3", fillOpacity = 0.7, label = etiquetas,
+                highlightOptions = highlightOptions(weight = 2, color = rgb(0.2, 0.2, 0.2),
+                                                    dashArray = "", fillOpacity = 0.7,
+                                                    bringToFront = TRUE)) |>
+    addLegend("bottomleft", pal = paleta, values = factor(grupos_k, levels = grupos_k), opacity = 1) |>
+    addControl(htmltools::HTML(paste0("<strong>", titulo, "</strong>")), position = "topright")
+
+  # centro y zoom del mapa: los de VISTA (PASO 3) para el nivel; si no tiene,
+  # el mapa se encuadra en los polígonos del nivel
+  vista <- vista_de(resultado$nivel)
+  if (!is.null(vista)) {
+    m |> setView(lng = vista$lng, lat = vista$lat, zoom = vista$zoom)
+  } else {
+    caja <- unname(sf::st_bbox(mapa))
+    m |> fitBounds(caja[1], caja[2], caja[3], caja[4])
+  }
 })
 ```
