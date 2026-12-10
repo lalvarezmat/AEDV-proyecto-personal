@@ -27,8 +27,8 @@ runtime: shiny
     ✎ PASO 4: el título y el texto de la página de presentación de los datos.
   Todo lo demás se deduce de los datos: las medidas (los valores de la
   columna medida), las áreas, las categorías de los atributos, los periodos
-  (años, trimestres o meses: la frecuencia de los datos), el incremento
-  respecto al año anterior y las opciones de todos los controles.
+  (años, trimestres o meses: la frecuencia de los datos) y las opciones de
+  todos los controles.
 
   CON UN ASISTENTE DE IA. Dale tu .rds de datos, organizado como se describe
   en el PASO 2, y tus ficheros geojson de geometría, y pídele que en este
@@ -54,17 +54,13 @@ runtime: shiny
 
   FRECUENCIA DE LOS DATOS. Los datos se usan con la frecuencia que tienen: un
   dato por año, por trimestre o por mes. No hay que pasarlos a años: los
-  rótulos, el incremento y la predicción (con estacionalidad si el dato es
+  rótulos y la predicción (con estacionalidad si el dato es
   trimestral o mensual) se adaptan solos.
 
-  DATO PRESENTADO Y MEDIA EN EL PERIODO. En todas las páginas se elige el dato presentado: el
-  valor de la medida o su incremento en porcentaje respecto al año anterior
-  (con datos trimestrales o mensuales, respecto al mismo trimestre o mes del
-  año anterior: el incremento interanual), que se calcula UNA SOLA VEZ, en el
-  chunk "global" (tabla DATOS_PRESENTADOS). En el mapa, la comparación y el PCA el
-  periodo puede ser uno concreto, el último disponible de cada área («Último
-  año disponible», «Último trimestre disponible»...) o la «Media en el
-  periodo» de todos sus periodos. Con datos trimestrales o mensuales hay una
+  PERIODO EN EL MAPA, LA COMPARACIÓN Y EL PCA. El periodo puede ser uno
+  concreto, el último disponible de cada área («Último año disponible»,
+  «Último trimestre disponible»...) o la «Media en el periodo» de todos sus
+  periodos. Con datos trimestrales o mensuales hay una
   opción más, la primera y la que sale al arrancar: la «Última media anual»,
   la media del último año completo de cada área (sus 4 trimestres o 12 meses).
 
@@ -189,7 +185,7 @@ leer_geojson <- function(fichero) {
 #     debe hacer que se repitan filas. Los códigos de las áreas (NUTS, INE...)
 #     van en la columna codigo, y basta con que no se repitan dentro de cada
 #     nivel. Los nombres area, codigo, nivel, periodo, anio, atributo,
-#     medida, dato_presentado, valor, value, year, fecha y posicion están reservados:
+#     medida, valor, value, year y fecha están reservados:
 #     no se pueden usar como nombre de un atributo ni de una medida.
 #
 #     Ejemplo con UN atributo, el sector del gasto público (datos anuales):
@@ -243,7 +239,7 @@ GEOMETRIA <- leer_geojson("https://ctim.es/AEDV/data/geo_countries.geojson") |> 
 COLUMNAS_ATRIBUTO <- c(sector = "Sector")
 
 # ✎ Categoría de cada atributo que es la suma de las demás (el total): sale en
-# Series, Predicción y Mapa, pero no en Comparación, ni como atributo del PCA.
+# Series, Predicción y Mapa, pero no en Comparación (en el PCA se puede elegir).
 # NA (o no ponerlo) en un atributo que no tenga total.
 # Ejemplo con sexo y edad: c(sexo = "Ambos sexos", edad = "Total")
 TOTALES <- c(sector = "Total")
@@ -266,11 +262,14 @@ RESALTAR <- c("España", "UE-27")
 MEDIDA_INICIAL      <- "valor_per_capita"                    # ✎ en todas las páginas
 AREA_INICIAL        <- "España"                              # ✎ serie inicial de la predicción
 AREAS_INICIALES     <- c("España", "UE-27", "France", "Portugal", "Germany", "Italy") # ✎ Series, al desmarcar la casilla
-ATRIBUTO_INICIAL    <- c(sector = "Total")                   # ✎ predicción, mapa y categorías fijas del PCA
+ATRIBUTO_INICIAL    <- c(sector = "Total")                   # ✎ predicción y mapa
 ATRIBUTOS_INICIALES <- list(sector = c("Salud", "Educación", "Protección social")) # ✎ Series
 ATRIBUTO_X_INICIAL  <- c(sector = "Salud")                   # ✎ Comparación, eje x
 ATRIBUTO_Y_INICIAL  <- c(sector = "Protección social")       # ✎ Comparación, eje y
-COLUMNAS_PCA_INICIALES <- "sector"                           # ✎ atributo(s) del PCA: sus categorías (o sus combinaciones) son las columnas
+# ✎ PCA: categorías elegidas al arrancar en cada atributo. Las columnas del PCA
+# son las combinaciones de las categorías elegidas («Mujeres · Servicios»...).
+# Un atributo que no se ponga aquí arranca con todas sus categorías menos el total.
+CATEGORIAS_PCA_INICIALES <- list()
 K_INICIAL           <- 3                                     # ✎ nº de grupos del k-means
 NIVEL_INICIAL       <- NA                                  # ✎ nivel territorial con el que arrancan las páginas (si hay columna nivel)
 VISTA <- list(lng = 12, lat = 55, zoom = 4)                  # ✎ centro y zoom del mapa (Europa); con varios niveles, una por nivel: list(Comunidad = list(lng = ..., lat = ..., zoom = ...), ...), y el nivel que no tenga se encuadra solo
@@ -288,8 +287,8 @@ DATOS_LEIDOS <- DATOS
 # COMPROBACIÓN DE LOS DATOS: si falta algo, se avisa al arrancar y no con un
 # panel vacío más tarde
 COLS_ATR <- names(COLUMNAS_ATRIBUTO)
-RESERVADOS <- c("area", "codigo", "nivel", "periodo", "anio", "atributo", "medida", "dato_presentado", "valor", "value",
-                "year", "fecha", "posicion")
+RESERVADOS <- c("area", "codigo", "nivel", "periodo", "anio", "atributo", "medida", "valor", "value",
+                "year", "fecha")
 if (length(COLS_ATR) == 0) stop("COLUMNAS_ATRIBUTO está vacío: hace falta al menos un atributo.")
 if (any(COLS_ATR %in% RESERVADOS)) {
   stop("Un atributo no puede llamarse ", paste(intersect(COLS_ATR, RESERVADOS), collapse = ", "),
@@ -329,7 +328,7 @@ if (anyDuplicated(DATOS[c("nivel", "area", COLS_ATR, "periodo", "medida")]) > 0)
 }
 
 # FRECUENCIA DE LOS DATOS: cómo se llama el periodo en los rótulos y cuántos
-# periodos tiene un año (para el incremento respecto al año anterior)
+# periodos tiene un año (para la última media anual)
 NOMBRE_PERIODO <- if (inherits(DATOS$periodo, "yearquarter")) "trimestre" else
   if (inherits(DATOS$periodo, "yearmonth")) "mes" else "año"
 ETIQUETA_PERIODO  <- c(año = "Año", trimestre = "Trimestre", mes = "Mes")[[NOMBRE_PERIODO]]
@@ -340,14 +339,6 @@ PERIODOS_POR_ANIO <- c(año = 1, trimestre = 4, mes = 12)[[NOMBRE_PERIODO]]
 etiqueta_periodo <- function(p) {
   if (inherits(p, "yearquarter")) format(p, "%Y T%q") else
     if (inherits(p, "yearmonth")) format(p, "%Y-%m") else as.character(p)
-}
-
-# posición de un periodo en una escala de números enteros: el mismo periodo
-# del año anterior está PERIODOS_POR_ANIO posiciones antes
-posicion_periodo <- function(p) {
-  if (is.numeric(p)) return(p)
-  fecha <- as.Date(p) # primer día del trimestre o del mes
-  lubridate::year(fecha) * PERIODOS_POR_ANIO + (lubridate::month(fecha) - 1) %/% (12 / PERIODOS_POR_ANIO)
 }
 
 # niveles territoriales, en el orden de los datos
@@ -385,8 +376,10 @@ categoria_valida <- function(valor, opciones, defecto) {
   unname(if (length(valor) == 1 && !is.na(valor) && valor %in% opciones) valor else defecto) # sin nombre: lo pone sapply()
 }
 if (!MEDIDA_INICIAL %in% MEDIDAS) MEDIDA_INICIAL <- MEDIDAS[1]
-COLUMNAS_PCA_INICIALES <- intersect(COLUMNAS_PCA_INICIALES, COLS_ATR)
-if (length(COLUMNAS_PCA_INICIALES) == 0) COLUMNAS_PCA_INICIALES <- COLS_ATR[1]
+CATEGORIAS_PCA_INICIALES <- lapply(setNames(COLS_ATR, COLS_ATR), \(col) {
+  v <- intersect(CATEGORIAS_PCA_INICIALES[[col]], CATEGORIAS[[col]])
+  if (length(v) == 0) CATEGORIAS_ANALISIS[[col]] else v # sin categorías válidas: todas menos el total
+})
 ATRIBUTO_INICIAL <- sapply(COLS_ATR, \(col) categoria_valida(
   ATRIBUTO_INICIAL[col], CATEGORIAS[[col]], if (!is.na(TOTALES[col])) TOTALES[[col]] else CATEGORIAS[[col]][1]))
 ATRIBUTOS_INICIALES <- lapply(setNames(COLS_ATR, COLS_ATR), \(col) {
@@ -420,30 +413,7 @@ if (!AREA_INICIAL %in% AREAS) AREA_INICIAL <- AREAS[1]
 AREAS_INICIALES <- intersect(AREAS_INICIALES, AREAS)
 if (length(AREAS_INICIALES) == 0) AREAS_INICIALES <- head(AREAS, 6)
 
-# tabla con el dato presentado "Valor observado": los datos tal cual
-DATOS_VALOR <- DATOS |>
-  mutate(dato_presentado = "Valor observado")
-
-# la misma tabla con el dato presentado del incremento: variación porcentual de cada
-# medida respecto al mismo periodo del año anterior (el año anterior, o el
-# mismo trimestre o mes del año anterior; NA si falta ese dato o no es positivo)
-DATO_INCREMENTO <- if (PERIODOS_POR_ANIO == 1) "Incremento anual (%)" else "Incremento interanual (%)"
-DATOS_INCREMENTO <- DATOS |>
-  mutate(posicion = posicion_periodo(periodo)) |> # para encontrar el periodo del año anterior
-  group_by(nivel, area, atributo) |> # cada área y combinación de atributos por separado
-  mutate(across(all_of(MEDIDAS), \(v) {
-    anterior <- v[match(posicion - PERIODOS_POR_ANIO, posicion)] # el valor un año antes
-    if_else(anterior > 0, 100 * (v - anterior) / anterior, NA) # incremento (%)
-  })) |>
-  filter(posicion - PERIODOS_POR_ANIO >= min(posicion)) |> # el primer año de cada área no tiene incremento
-  ungroup() |>
-  select(-posicion) |>
-  mutate(dato_presentado = DATO_INCREMENTO)
-
-# las dos tablas juntas: el control del dato presentado elige una de las dos
-DATOS_PRESENTADOS <- bind_rows(DATOS_VALOR, DATOS_INCREMENTO)
-
-# opciones de los controles de periodo y dato presentado
+# opciones del control de periodo
 ULTIMO_PERIODO   <- paste("Último", NOMBRE_PERIODO, "disponible") # «Último año disponible», «Último trimestre disponible»...
 ULTIMA_MEDIA_ANUAL <- "Última media anual" # solo con datos trimestrales o mensuales
 OPCIONES_PERIODO <- c(if (PERIODOS_POR_ANIO > 1) ULTIMA_MEDIA_ANUAL, # con trimestres o meses, la primera
@@ -464,7 +434,7 @@ opciones_nivel <- function(niv, columna, opciones) {
   } else if (columna %in% names(d)) {
     unique(d[[columna]]) # áreas o categorías de un atributo
   } else {
-    return(opciones) # el dato presentado o el método no dependen del nivel
+    return(opciones) # el método no depende del nivel
   }
   opciones[opciones %in% presentes] # en el orden de las opciones
 }
@@ -498,20 +468,16 @@ ultima_media_anual <- function(tabla, grupos, columnas) {
     summarise(across(all_of(columnas), \(v) mean(v, na.rm = TRUE)), .groups = "drop") |> # media de cada columna
     mutate(periodo = paste("media de", anio_media), .keep = "unused")
 }
-OPCIONES_DATO_PRESENTADO <- c("Valor observado", DATO_INCREMENTO)
 
 # TÍTULOS DE LOS GRÁFICOS. Con varios atributos se alargan mucho, así que no
-# llevan lo que se sobreentiende (las categorías total de los atributos y la
-# dato presentado «Valor observado») y, si aun así pasan de 70 caracteres, se parten en
-# líneas: lo principal, en una o dos, y los detalles entre paréntesis (periodo,
-# dato presentado, método...) al final, en la última línea si caben o en una más.
+# llevan lo que se sobreentiende (las categorías total de los atributos) y, si
+# aun así pasan de 70 caracteres, se parten en líneas: lo principal, en una o
+# dos, y los detalles entre paréntesis (periodo, método...) al final, en la
+# última línea si caben o en una más.
 # El salto de línea es "<br>" en plotly y "\n" en ggplot.
 sin_totales <- function(categorias) unname(categorias[!categorias %in% TOTALES])
 periodo_en_titulo <- function(x) { # "última media anual", "último trimestre", "media del periodo" o el periodo elegido
   if (x == ULTIMA_MEDIA_ANUAL) "última media anual" else if (x == ULTIMO_PERIODO) paste("último", NOMBRE_PERIODO) else if (x == "Media en el periodo") "media del periodo" else x
-}
-dato_presentado_en_titulo <- function(u) { # "" con el valor de la medida; "incremento interanual en %"
-  if (u == "Valor observado") "" else sub(" (%)", " en %", tolower(u), fixed = TRUE)
 }
 # un texto largo en dos líneas de hasta max caracteres: por «: », por « frente a »
 # o por un « · », el más cercano a la mitad (si ninguno lo consigue, el « · » central)
@@ -546,14 +512,6 @@ titulo_grafico <- function(principal, detalles = character(0), salto = "<br>", m
 }
 # margen superior de una gráfica de plotly: el normal más una línea por cada salto del título
 margen_titulo <- function(titulo, base = 44) base + 22 * sum(gregexpr("<br>|\n", titulo)[[1]] > 0)
-
-# explicación del incremento para la página de presentación de los datos
-TEXTO_INCREMENTO <- if (PERIODOS_POR_ANIO == 1) {
-  "variación porcentual del valor observado respecto al año anterior, $100 \\cdot \\frac{x_t - x_{t-1}}{x_{t-1}}$"
-} else {
-  paste0("variación porcentual del valor observado respecto al mismo ", NOMBRE_PERIODO, " del año anterior, $100 \\cdot \\frac{x_t - x_{t-",
-         PERIODOS_POR_ANIO, "}}{x_{t-", PERIODOS_POR_ANIO, "}}$")
-}
 
 # GEOMETRÍA DE CADA NIVEL: una sola para todos, o una lista con una por nivel.
 # Cada una se recorta a las áreas de su nivel: es lo que viaja al navegador en
@@ -696,8 +654,7 @@ seleccion <- list() # página Series
 
   ✎ PASO 4: el título de la página (la línea subrayada con ====) y el texto que
   va debajo de "### {.datos-explicacion}": qué son los datos, qué significa
-  cada atributo y qué mide cada medida. La explicación del dato presentado, al
-  final, vale para cualquier conjunto de datos.
+  cada atributo y qué mide cada medida.
 ################################################################################
 -->
 
@@ -738,11 +695,6 @@ Column
 - `pct_pib`: gasto en % del PIB del país.
 - `pct_gasto`: % que supone el sector sobre el gasto público total del país (no existe para el Total, que sería siempre 100).
 
-#### Dato presentado
-
-- **Valor observado**: el dato tal cual.
-- **`r DATO_INCREMENTO`**: `r TEXTO_INCREMENTO` (no viene en el dataset, se calcula al leer la tabla).
-
 #### La tabla de entrada: 100 filas al azar
 
 ```{r}
@@ -768,13 +720,13 @@ Series
 ```{r}
 # CONFIGURACIÓN DE LA PÁGINA, DEDUCIDA DEL CHUNK GLOBAL (no hay que tocarla)
 
-# LOS DATOS EN FORMATO TIDY: una fila por área, atributo, medida, dato presentado y
-# periodo, con una sola columna de valores (el incremento ya está calculado)
-data <- DATOS_PRESENTADOS |>
+# LOS DATOS EN FORMATO TIDY: una fila por área, atributo, medida y periodo,
+# con una sola columna de valores
+data <- DATOS |>
   pivot_longer(all_of(MEDIDAS), names_to = "medida", values_to = "value") |>
   filter(!is.na(value)) |> # medidas que no existen en algún atributo (pct_gasto en el Total)
   mutate(year = if (is.numeric(periodo)) periodo else as.Date(periodo)) |> # eje x: el año, o el primer día del trimestre o del mes
-  select(area, nivel, all_of(COLS_ATR), medida, dato_presentado, year, value)
+  select(area, nivel, all_of(COLS_ATR), medida, year, value)
 
 # NOMBRE DE LAS COLUMNAS DE LA FECHA Y DEL VALOR NUMÉRICO
 date  <- "year"
@@ -804,9 +756,7 @@ input.multiple.config.pageId <- lapply(COLS_ATR, function(col)
 # ATRIBUTOS CON UN ÚNICO VALOR SELECCIONABLE (EN LA MISMA CAJA)
 input.single.config.pageId <- list(
   list(col.name = "medida", label = "Medida", choices = MEDIDAS,
-       selected = MEDIDA_INICIAL, multiple = FALSE),
-  list(col.name = "dato_presentado", label = "Dato presentado", choices = OPCIONES_DATO_PRESENTADO,
-       selected = "Valor observado", multiple = FALSE)
+       selected = MEDIDA_INICIAL, multiple = FALSE)
 )
 
 # CON VARIOS NIVELES TERRITORIALES, EL NIVEL ES OTRO ATRIBUTO DE VALOR ÚNICO
@@ -1241,8 +1191,8 @@ renderPlotly({
 ################################################################################
   PÁGINA 2: PREDICCIÓN (plantilla Dashboard_prediccion_series.Rmd)
   Cambios respecto a la plantilla:
-    - DATOS admite VARIAS columnas key (aquí el área, cada atributo, el
-      medida y el dato presentado), cada una
+    - DATOS admite VARIAS columnas key (aquí el área, cada atributo y la
+      medida), cada una
       con su desplegable: la serie es la combinación de los valores elegidos,
       sin construir una columna que los junte. Si la combinación no tiene
       datos, el cuadro de mandos lo dice.
@@ -1263,28 +1213,28 @@ PAGINA_ID <- "pred"
 
 # LOS DATOS: un tsibble LARGO con el periodo como índice (el año, el
 # trimestre o el mes: con trimestres o meses, la serie es estacional), una columna key por
-# desplegable (área, cada atributo, medida y dato presentado) y UNA de valores. La serie
+# desplegable (área, cada atributo y medida) y UNA de valores. La serie
 # es la combinación de un valor de cada key. Las combinaciones sin datos (un
 # medida que no existe en un atributo) no forman serie.
-CLAVES <- c(if (length(NIVELES) > 1) "nivel", "area", COLS_ATR, "medida", "dato_presentado") # con varios niveles, también el nivel
-DATOS_PRED <- DATOS_PRESENTADOS |>
+CLAVES <- c(if (length(NIVELES) > 1) "nivel", "area", COLS_ATR, "medida") # con varios niveles, también el nivel
+DATOS_PRED <- DATOS |>
   pivot_longer(all_of(MEDIDAS), names_to = "medida", values_to = "valor") |>
-  filter(!is.na(valor)) |> # sin dato, o incremento sin año anterior positivo
+  filter(!is.na(valor)) |> # sin dato
   select(fecha = periodo, all_of(CLAVES), valor) |>
   as_tsibble(index = fecha, key = all_of(CLAVES))
 
 # RÓTULOS Y OPCIONES DE ARRANQUE
 ETIQUETAS_ATRIBUTOS <- c(nivel = "Nivel territorial:", area = paste0(ETIQUETA_AREA, ":"), setNames(paste0(COLUMNAS_ATRIBUTO, ":"), COLS_ATR),
-                         medida = "Medida:", dato_presentado = "Dato presentado:") # rótulo de cada key
-ATRIBUTO_DATO_PRESENTADO <- c("medida", "dato_presentado") # keys cuyos valores rotulan el eje vertical
+                         medida = "Medida:") # rótulo de cada key
+ATRIBUTO_EJE_Y      <- "medida" # keys cuyos valores rotulan el eje vertical
 SERIE_INICIAL       <- c(nivel = NIVEL_INICIAL, area = AREA_INICIAL, ATRIBUTO_INICIAL, # una categoría por atributo
-                         medida = MEDIDA_INICIAL, dato_presentado = "Valor observado")
+                         medida = MEDIDA_INICIAL)
 METODO_INICIAL      <- "ARIMA" # "ARIMA" o "STL + ARIMA"
 
 # NOMBRE DE LA SERIE EN LOS TÍTULOS: sin el nivel territorial, las categorías
-# total de los atributos ni el dato presentado «Valor observado», que se sobreentienden
+# total de los atributos, que se sobreentienden
 NOMBRE_SERIE <- function(sel) {
-  partes <- c(sel[["area"]], sin_totales(unlist(sel[COLS_ATR])), sel[["medida"]], dato_presentado_en_titulo(sel[["dato_presentado"]]))
+  partes <- c(sel[["area"]], sin_totales(unlist(sel[COLS_ATR])), sel[["medida"]])
   paste(partes[nzchar(partes)], collapse = " · ")
 }
 
@@ -1293,7 +1243,7 @@ NOMBRE_SERIE <- function(sel) {
 PAGINAS[[PAGINA_ID]] <- list(
   datos               = DATOS_PRED,
   etiquetas_atributos = ETIQUETAS_ATRIBUTOS,
-  atributo_dato_presentado = ATRIBUTO_DATO_PRESENTADO,
+  atributo_eje_y      = ATRIBUTO_EJE_Y,
   serie_inicial       = SERIE_INICIAL,
   metodo_inicial      = METODO_INICIAL,
   nombre_serie        = NOMBRE_SERIE
@@ -1458,7 +1408,7 @@ local({
   }
   pg$sin_series <- nrow(longitud) == 0
 
-  dato_presentado <- pg$atributo_dato_presentado
+  atributo_eje_y <- pg$atributo_eje_y
   pg$col_keys    <- col_keys
   pg$col_fecha   <- col_fecha
   pg$valores     <- valores
@@ -1468,7 +1418,7 @@ local({
   pg$opciones_de <- function(sel) opciones_de(serie_de(sel))
   pg$nombre_de   <- if (!is.null(pg$nombre_serie)) pg$nombre_serie else # nombre corto, si la página lo define
     function(sel) paste(unlist(sel[col_keys]), collapse = " · ")
-  pg$dato_presentado_de <- function(sel) if (is.null(dato_presentado)) col_valor else paste(unlist(sel[dato_presentado]), collapse = " · ")
+  pg$eje_y_de    <- function(sel) if (is.null(atributo_eje_y)) col_valor else paste(unlist(sel[atributo_eje_y]), collapse = " · ")
   pg$datos       <- NULL # ya está en la tabla de serie_de(): no se guarda dos veces
 
   # IDENTIFICADORES DE LOS CONTROLES Y SALIDAS: el de la página delante
@@ -1617,7 +1567,7 @@ local({
 
     list(
       serie       = nombre,
-      dato_presentado = pg$dato_presentado_de(sel), # rótulo del eje vertical
+      eje_y       = pg$eje_y_de(sel), # rótulo del eje vertical
       metodo      = metodo,
       periodo     = o$periodo,
       tramo       = tramo,
@@ -1732,7 +1682,7 @@ local({
 
     if (resultado$metodo == "ARIMA") {
       return(aedv_dibujar_arima_dinamico(tramo, titulo = titulo,
-                                         y_lab = resultado$dato_presentado) |>
+                                         y_lab = resultado$eje_y) |>
                plotly::layout(margin = list(t = margen_titulo(titulo)))) # sitio para el título
     }
 
@@ -1749,7 +1699,7 @@ local({
       tendencia <- tendencia |> filter(!predicha)
     }
 
-    aedv_dibujar_stl_arima_dinamico(tramo, titulo = titulo, y_lab = resultado$dato_presentado,
+    aedv_dibujar_stl_arima_dinamico(tramo, titulo = titulo, y_lab = resultado$eje_y,
                                     tendencia = tendencia) |>
       plotly::layout(margin = list(t = margen_titulo(titulo))) # sitio para el título
   })
@@ -1894,9 +1844,6 @@ tagList(lapply(COLS_ATR, function(col)
 # periodo (año, trimestre o mes): el último disponible de cada área (opción por defecto), la media en el periodo o uno concreto
 selectInput("mapa_periodo", paste0(ETIQUETA_PERIODO, ":"), choices = OPCIONES_PERIODO, selected = PERIODO_INICIAL)
 
-# valor de la medida o su incremento (%) respecto al año anterior
-selectInput("mapa_dato_presentado", "Dato presentado:", choices = OPCIONES_DATO_PRESENTADO, selected = "Valor observado")
-
 # lanza el cálculo: hasta pulsarlo no se calcula nada, ni al arrancar ni al cambiar los controles
 actionButton("mapa_calcular", "Calcular")
 
@@ -1926,9 +1873,8 @@ procesado_mapa <- eventReactive(input$mapa_calcular, {
   combinacion <- paste(sapply(COLS_ATR, \(col) input[[paste0("mapa_atr_", col)]]), collapse = " · ")
 
   # una fila por área y periodo con el valor de la medida
-  tabla <- DATOS_PRESENTADOS |>
+  tabla <- DATOS |>
     filter(nivel == nivel_elegido, # áreas del nivel elegido
-           dato_presentado == input$mapa_dato_presentado, # valor de la medida o su incremento (%)
            atributo == combinacion) |> # categorías elegidas de los atributos
     select(codigo, nombre = area, periodo, valor = input$mapa_medida) |> # medida elegida
     drop_na() # periodos sin dato
@@ -1959,14 +1905,13 @@ procesado_mapa <- eventReactive(input$mapa_calcular, {
   # con menos de 3 áreas no hay nada que colorear
   validate(need(nrow(tabla) >= 3, paste0(
     "Con esta combinación solo hay ", nrow(tabla), " ", ETIQUETA_AREAS, " con dato y hacen ",
-    "falta al menos 3 para el mapa. Elige otro ", NOMBRE_PERIODO, ", otras categorías de los atributos ",
-    "o el otro dato presentado.")))
+    "falta al menos 3 para el mapa. Elige otro ", NOMBRE_PERIODO, " u otras categorías de los atributos.")))
 
   # los controles viajan dentro del resultado: así los rótulos no cambian hasta
   # volver a pulsar el botón
   list(tabla = tabla |> arrange(desc(valor)), # de mayor a menor
        nivel = nivel_elegido, medida = input$mapa_medida, atributo = combinacion,
-       periodo = input$mapa_periodo, dato_presentado = input$mapa_dato_presentado)
+       periodo = input$mapa_periodo)
 })
 ```
 
@@ -2045,9 +1990,6 @@ selectInput("medida", "Medida:", choices = MEDIDAS, selected = MEDIDA_INICIAL)
 # periodo (año, trimestre o mes): el último disponible de cada área (opción por defecto), la media en el periodo o uno concreto
 selectInput("periodo", paste0(ETIQUETA_PERIODO, ":"), choices = OPCIONES_PERIODO, selected = PERIODO_INICIAL)
 
-# valor de la medida o su incremento (%) respecto al año anterior
-selectInput("dato_presentado", "Dato presentado:", choices = OPCIONES_DATO_PRESENTADO, selected = "Valor observado")
-
 # eje x: una categoría de cada atributo (sin los totales)
 tagList(lapply(COLS_ATR, function(col)
   selectInput(paste0("atr_x_", col), paste(COLUMNAS_ATRIBUTO[[col]], "eje x:"),
@@ -2118,9 +2060,8 @@ procesado_page_1 <- eventReactive(input$calcular, {
   nivel_elegido <- if (length(NIVELES) > 1) input$nivel else NIVELES[1]
 
   # una fila por área y periodo y el valor de cada combinación en una columna
-  tabla <- DATOS_PRESENTADOS |>
+  tabla <- DATOS |>
     filter(nivel == nivel_elegido, # áreas del nivel elegido
-           dato_presentado == input$dato_presentado, # valor de la medida o su incremento (%)
            atributo %in% c(atributo_x, atributo_y)) |> # combinaciones elegidas
     select(area, periodo, atributo, valor = input$medida) |> # medida elegida
     pivot_wider(names_from = atributo, values_from = valor) # una columna por combinación
@@ -2161,7 +2102,7 @@ procesado_page_1 <- eventReactive(input$calcular, {
   # con menos de 3 áreas no hay recta ni tests que calcular
   validate(need(nrow(tabla) >= 3, paste0(
     "Con esta combinación hay ", nrow(tabla), " áreas con dato en los dos atributos: ",
-    "son demasiado pocas. Elige otro ", NOMBRE_PERIODO, " o el otro dato presentado.")))
+    "son demasiado pocas. Elige otro ", NOMBRE_PERIODO, " u otras categorías.")))
 
   # 1. normalización: x e y por separado, cada una con SU lambda de normalidad
   if (input$normalizar) {
@@ -2182,7 +2123,7 @@ procesado_page_1 <- eventReactive(input$calcular, {
   # los controles viajan dentro del resultado: así los títulos no cambian hasta
   # volver a pulsar el botón
   list(tabla = tabla,
-       medida = input$medida, periodo = input$periodo, dato_presentado = input$dato_presentado, titulo = titulo,
+       medida = input$medida, periodo = input$periodo, titulo = titulo,
        atributo_x = atributo_x, atributo_y = atributo_y,
        lambda_norm_x = lambda_norm_x, lambda_norm_y = lambda_norm_y,
        lambda_ajuste = lambda_ajuste)
@@ -2225,7 +2166,7 @@ renderPlotly({
   tabla <- resultado$tabla
 
   # título: en dos líneas si es largo
-  titulo <- titulo_grafico(resultado$titulo, c(periodo_en_titulo(resultado$periodo), dato_presentado_en_titulo(resultado$dato_presentado)),
+  titulo <- titulo_grafico(resultado$titulo, periodo_en_titulo(resultado$periodo),
                            salto = "\n")
 
   # un punto por área y la recta de regresión
@@ -2276,12 +2217,12 @@ renderUI({
 <!--
 ################################################################################
   PÁGINA 5: ANÁLISIS DE ATRIBUTOS (Dashboard_atributos_analisis.Rmd, página 2).
-  Las columnas del PCA son las categorías de un atributo, sin su total (TOTALES,
-  PASO 3). Con varios atributos, se eligen los del PCA en un desplegable
-  múltiple: si se eligen varios, las columnas son las combinaciones de sus
-  categorías (sexo y edad: «Mujeres · De 25 a 34 años»...), y los atributos no
-  elegidos se fijan en una categoría (por ejemplo, los grupos de edad de las
-  mujeres).
+  Bajo «Atributos del PCA (se combinan)» hay un desplegable múltiple por
+  atributo (arrancan con CATEGORIAS_PCA_INICIALES, PASO 3). Las columnas del
+  PCA son las combinaciones de las categorías elegidas (sexo e indicador:
+  «Mujeres · Servicios»...). En los rótulos de las columnas solo aparecen los
+  atributos con más de una categoría elegida; los que tienen una sola quedan
+  fijos y van al título de los gráficos.
 ################################################################################
 -->
 
@@ -2303,29 +2244,23 @@ selectInput("medida_2", "Medida:", choices = MEDIDAS, selected = MEDIDA_INICIAL)
 # periodo (año, trimestre o mes): el último disponible de cada área (opción por defecto), la media en el periodo o uno concreto
 selectInput("periodo_2", paste0(ETIQUETA_PERIODO, ":"), choices = OPCIONES_PERIODO, selected = PERIODO_INICIAL)
 
-# valor de la medida o su incremento (%) respecto al año anterior
-selectInput("dato_presentado_2", "Dato presentado:", choices = OPCIONES_DATO_PRESENTADO, selected = "Valor observado")
-
-# con varios atributos: los que dan las columnas del PCA (selección múltiple:
-# si se eligen varios, las columnas son las combinaciones de sus categorías) y,
-# debajo, una categoría fija de cada uno de los demás (cambian al cambiar los
-# atributos del PCA)
-if (length(COLS_ATR) > 1) {
-  output$pca_fijos <- renderUI({
-    niv <- if (length(NIVELES) > 1) input$nivel_2 else NIVELES[1] # se rehace al cambiar de nivel
-    if (is.null(niv)) niv <- NIVEL_INICIAL
-    tagList(lapply(setdiff(COLS_ATR, input$pca_columnas), function(col) {
-      op <- opciones_nivel(niv, col, CATEGORIAS[[col]]) # solo las categorías del nivel
-      selectInput(paste0("pca_fijo_", col), paste0(COLUMNAS_ATRIBUTO[[col]], ":"), choices = op,
-                  selected = elegir_opcion(op, isolate(input[[paste0("pca_fijo_", col)]]), ATRIBUTO_INICIAL[[col]]))
-    }))
-  })
-  tagList(
-    selectInput("pca_columnas", "Atributos del PCA (se combinan):", choices = setNames(COLS_ATR, COLUMNAS_ATRIBUTO),
-                selected = COLUMNAS_PCA_INICIALES, multiple = TRUE),
-    uiOutput("pca_fijos")
-  )
-}
+# atributos del PCA: un desplegable múltiple por atributo; las columnas del PCA
+# son las combinaciones de las categorías elegidas (se rehacen al cambiar de
+# nivel, con solo las categorías del nivel)
+output$pca_categorias <- renderUI({
+  niv <- if (length(NIVELES) > 1) input$nivel_2 else NIVELES[1]
+  if (is.null(niv)) niv <- NIVEL_INICIAL
+  tagList(lapply(COLS_ATR, function(col) {
+    op <- opciones_nivel(niv, col, CATEGORIAS[[col]]) # solo las categorías del nivel
+    selectInput(paste0("pca_categorias_", col), paste0(COLUMNAS_ATRIBUTO[[col]], ":"), choices = op, multiple = TRUE,
+                selected = elegir_opcion(op, isolate(input[[paste0("pca_categorias_", col)]]),
+                                         CATEGORIAS_PCA_INICIALES[[col]], multiple = TRUE))
+  }))
+})
+tagList(
+  tags$label("Atributos del PCA (se combinan):"),
+  uiOutput("pca_categorias")
+)
 
 # número de grupos del k-means
 selectInput("k", "Nº de grupos del k-means:", choices = 2:8, selected = K_INICIAL)
@@ -2354,23 +2289,21 @@ if (length(NIVELES) > 1) {
 procesado_page_2 <- eventReactive(input$calcular_2, {
   k <- as.numeric(input$k)
 
-  # atributos cuyas categorías (o sus combinaciones) son las columnas del PCA,
-  # en el orden de COLUMNAS_ATRIBUTO, y categoría fija de cada uno de los demás
-  cols_pca <- if (length(COLS_ATR) > 1) intersect(COLS_ATR, input$pca_columnas) else COLS_ATR
-  validate(need(length(cols_pca) > 0, "Elige al menos un atributo para las columnas del PCA."))
-  fijos <- sapply(setdiff(COLS_ATR, cols_pca), \(col) input[[paste0("pca_fijo_", col)]])
-  req(all(lengths(fijos) == 1)) # por si se pulsa antes de que existan los controles
+  # categorías elegidas de cada atributo: los que tienen varias dan las columnas
+  # del PCA (sus combinaciones, en el orden de COLUMNAS_ATRIBUTO); los que
+  # tienen una sola quedan fijos y no salen en los rótulos de las columnas
+  elegidas <- lapply(setNames(COLS_ATR, COLS_ATR), \(col) input[[paste0("pca_categorias_", col)]])
+  validate(need(all(lengths(elegidas) > 0), "Elige al menos una categoría de cada atributo."))
+  cols_pca <- COLS_ATR[lengths(elegidas) > 1]
+  validate(need(length(cols_pca) > 0, "Elige más de una categoría en algún atributo: el PCA necesita al menos dos columnas."))
+  fijos <- elegidas[lengths(elegidas) == 1]
 
   # tabla de atributos: una fila por área y periodo y una columna por combinación de categorías
   nivel_elegido <- if (length(NIVELES) > 1) input$nivel_2 else NIVELES[1] # nivel territorial
-  tabla <- DATOS_PRESENTADOS |>
-    filter(nivel == nivel_elegido, # áreas del nivel elegido
-           dato_presentado == input$dato_presentado_2) # valor de la medida o su incremento (%)
-  for (col in cols_pca) {
-    tabla <- tabla |> filter(.data[[col]] %in% CATEGORIAS_ANALISIS[[col]]) # sin los totales
-  }
-  for (col in names(fijos)) {
-    tabla <- tabla |> filter(.data[[col]] == fijos[[col]]) # categoría fija de los demás atributos
+  tabla <- DATOS |>
+    filter(nivel == nivel_elegido) # áreas del nivel elegido
+  for (col in COLS_ATR) {
+    tabla <- tabla |> filter(.data[[col]] %in% elegidas[[col]]) # categorías elegidas de cada atributo
   }
   tabla <- tabla |>
     mutate(columna = do.call(paste, c(across(all_of(cols_pca)), sep = " · "))) |> # "Mujeres · De 25 a 34 años"
@@ -2402,13 +2335,17 @@ procesado_page_2 <- eventReactive(input$calcular_2, {
     select(-any_of("periodo")) |> # el periodo ya no hace falta (la media no lo tiene)
     column_to_rownames(var = "area") # el área como nombre de fila
 
-  # el PCA necesita al menos dos columnas
-  validate(need(ncol(atributos) >= 2, "El PCA necesita al menos dos categorías con datos. Elige otra combinación."))
+  # el PCA necesita al menos dos columnas; si no las hay, se avisa de las
+  # combinaciones elegidas que no tienen datos en este nivel (con esta medida)
+  sin_datos <- setdiff(do.call(paste, c(expand_grid(!!!elegidas[cols_pca]), sep = " · ")), columnas)
+  validate(need(ncol(atributos) >= 2, paste0(
+    "El PCA necesita al menos dos categorías con datos. Elige otra combinación.",
+    if (length(sin_datos) > 0) paste0(" Sin datos en este nivel para: ", paste(sin_datos, collapse = ", "), "."))))
 
   # en algunos periodos hay pocas áreas con todos los atributos
   validate(need(nrow(atributos) > k, paste0(
     "Con esta combinación hay ", nrow(atributos), " áreas con todos los atributos: ",
-    "son demasiado pocas para ", k, " grupos. Elige otro ", NOMBRE_PERIODO, ", el otro dato presentado o menos grupos.")))
+    "son demasiado pocas para ", k, " grupos. Elige otro ", NOMBRE_PERIODO, ", otras categorías o menos grupos.")))
 
   # un atributo que vale lo mismo en todas las áreas no se puede tipificar
   constantes <- names(atributos)[sapply(atributos, sd) == 0]
@@ -2435,7 +2372,7 @@ procesado_page_2 <- eventReactive(input$calcular_2, {
        k = k,
        nivel = nivel_elegido, # para el mapa del k-means
        descripcion = paste(c(input$medida_2, sin_totales(unlist(fijos))), collapse = " · "), # para los títulos
-       detalles = c(periodo_en_titulo(input$periodo_2), dato_presentado_en_titulo(input$dato_presentado_2)))
+       detalles = periodo_en_titulo(input$periodo_2))
 })
 
 # k-means sobre las componentes que acumulan el 85 % de la varianza: lo

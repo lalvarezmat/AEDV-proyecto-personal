@@ -653,15 +653,15 @@ Para aplicar la plantilla a otro dataset solo hay que cambiar lo marcado con ✎
 3. **PASO 3**: qué columnas son atributos y cuál es su total, los rótulos (cómo se llaman las áreas y los atributos de tus datos) y las opciones con las que arrancan los controles (chunk `global`).
 4. **PASO 4**: el título y el texto de la página de presentación de los datos.
 
-Todo lo demás (las medidas, las áreas, las categorías de los atributos, los periodos, el incremento respecto al año anterior y las opciones de todos los controles) se deduce de los datos. Los dos ejemplos tienen una página obligatoria de descripción de los datos, que termina con una muestra de la tabla que leen, y las cinco páginas de gráficos obligatorias:
+Todo lo demás (las medidas, las áreas, las categorías de los atributos, los periodos y las opciones de todos los controles) se deduce de los datos. Los dos ejemplos tienen una página obligatoria de descripción de los datos, que termina con una muestra de la tabla que leen, y las cinco páginas de gráficos obligatorias:
 
 * **Series**: exploración profunda de las series temporales que debe permitir visualizar y comparar (visualmente) la evolución de todas series temporales disponibles. 
 * **Predicción**: predicción con ARIMA o STL + ARIMA y análisis del error del ajuste.
 * **Mapa**: mapa coroplético.
 * **Comparación**: dos combinaciones de atributos frente a frente (dispersión, recta de regresión y tests), con Yeo-Johnson.
-* **PCA**: matriz de correlación, PCA y k-means. Las columnas son las categorías de un atributo o, si en el desplegable múltiple «Atributos del PCA» se eligen varios, las combinaciones de sus categorías (sexo e indicador: «Mujeres · Servicios»…); los atributos no elegidos se fijan en una categoría.
+* **PCA**: matriz de correlación, PCA y k-means. Bajo «Atributos del PCA» hay un desplegable múltiple por atributo, y las columnas son las combinaciones de las categorías elegidas (dos sexos y los sectores: «Mujeres · Servicios»…). Un atributo con una sola categoría elegida queda fijo y no aparece en el nombre de las columnas.
 
-En todas las páginas se elige la medida y el **dato presentado**: el valor de la medida o su **incremento en porcentaje respecto al año anterior** (con datos trimestrales o mensuales, respecto al mismo trimestre o mes del año anterior: el incremento interanual), que se calcula una sola vez al arrancar. En el mapa, la comparación y el PCA el periodo (año, trimestre o mes) puede ser uno concreto, el último disponible de cada área o la media en el periodo; con datos trimestrales o mensuales, además, la **última media anual** (la media del último año completo de cada área), que es la que sale al arrancar.
+En todas las páginas se elige la medida. En el mapa, la comparación y el PCA el periodo (año, trimestre o mes) puede ser uno concreto, el último disponible de cada área o la media en el periodo; con datos trimestrales o mensuales, además, la **última media anual** (la media del último año completo de cada área), que es la que sale al arrancar.
 
 La plantilla es un punto de partida: tu dashboard puede incluir páginas adicionales pero hay que tener siempre presente el tiempo de carga del dashboard cuando se añaden cosas nuevas. 
 
@@ -686,7 +686,7 @@ GEOMETRIA <- leer_geojson("mi_geometria.geojson") |>
 * `area`: el nombre del área geográfica.
 * `nivel` (opcional): el nivel territorial del área, si tus datos **mezclan áreas de varios niveles** (comunidades, islas, municipios…). Ver más abajo.
 * **Una columna por atributo**, con el nombre que quieras. Un atributo es una **variable categórica que no es una medida**: el sector, el sexo, el grupo de edad… Sus categorías son los valores de su columna, y si tiene una categoría que es la suma de las demás (el total), va en la misma columna, como una categoría más.
-* `periodo`: el periodo de cada dato, **con la frecuencia de los datos originales**: el año (un número entero), el trimestre o el mes. **No hay que pasar los datos a años**: los rótulos, el incremento y la predicción (con estacionalidad si el dato es trimestral o mensual) se adaptan solos. El trimestre y el mes pueden ir como `yearquarter()` y `yearmonth()` de `tsibble`, o como texto con el formato del INE («2024T3», «2024M07»).
+* `periodo`: el periodo de cada dato, **con la frecuencia de los datos originales**: el año (un número entero), el trimestre o el mes. **No hay que pasar los datos a años**: los rótulos y la predicción (con estacionalidad si el dato es trimestral o mensual) se adaptan solos. El trimestre y el mes pueden ir como `yearquarter()` y `yearmonth()` de `tsibble`, o como texto con el formato del INE («2024T3», «2024M07»).
 * `medida`: la medida no es un atributo, es la forma en que se mide el atributo que estamos considerando. Por ejemplo, esta columna se suele usar para distinguir, si procede, entre una variable expresada en valores absolutos o en valores relativos (por ejemplo per-capita). 
 * `valor`: el valor numérico de la medida.
 
