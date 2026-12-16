@@ -7,6 +7,7 @@ output:
     css: estilos.css # fichero de estilos CSS para el formateo HTML 
     theme: readable  # tema de referencia para el formateado del texto
     number_sections: true
+    code_folding: hide # botón "Code" arriba a la derecha para mostrar/ocultar el código (oculto al abrir)
 
 # Para este documento no usar la opción "toc: true" para generar una tabla de secciones a la izquierda porque en este documento los títulos de secciones están pre-fijados y esta opción quita espacio de lectura
 ---
@@ -40,8 +41,8 @@ ATAJOS DE TECLADO ESENCIALES:
 knitr::opts_chunk$set(
   warning = FALSE,   # No muestra advertencias de R en el documento compilado
   message = FALSE,   # No muestra mensajes de carga de librerías
-  echo    = FALSE,   # No muestra el código R en el documento compilado
-                     # (cambia a echo=TRUE en chunks concretos si quieres mostrar código)
+  echo    = TRUE,    # Incluye el código R en el documento compilado, oculto al abrirlo:
+                     # se muestra con el botón "Code" (code_folding: hide en la cabecera)
   cache   = FALSE    # FALSE: recompila todos los chunks en cada Knit (recomendado al terminar)
                      # TRUE: solo recompila chunks modificados (útil durante el desarrollo
                      #        cuando hay chunks lentos). Si hay errores inexplicables,

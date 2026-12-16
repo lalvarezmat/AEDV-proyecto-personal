@@ -11,7 +11,7 @@
 
 <meta name="author" content="Mi nombre y apellidos" />
 
-<meta name="date" content="2026-11-30" />
+<meta name="date" content="2026-12-16" />
 
 <title>Mi título de Proyecto Personal</title>
 
@@ -220,6 +220,83 @@ window.buildTabsets = function(tocID) {
   });
 };
 
+</script>
+<script>
+window.initializeCodeFolding = function(show) {
+
+  // handlers for show-all and hide all
+  $("#rmd-show-all-code").click(function() {
+    $('div.r-code-collapse').each(function() {
+      $(this).collapse('show');
+    });
+  });
+  $("#rmd-hide-all-code").click(function() {
+    $('div.r-code-collapse').each(function() {
+      $(this).collapse('hide');
+    });
+  });
+
+  // index for unique code element ids
+  var currentIndex = 1;
+
+  // select all R code blocks
+  var rCodeBlocks = $('pre.r, pre.python, pre.bash, pre.sql, pre.cpp, pre.stan, pre.julia, pre.foldable');
+  rCodeBlocks.each(function() {
+    // skip if the block has fold-none class
+    if ($(this).hasClass('fold-none')) return;
+
+    // create a collapsable div to wrap the code in
+    var div = $('<div class="collapse r-code-collapse"></div>');
+    var showThis = (show || $(this).hasClass('fold-show')) && !$(this).hasClass('fold-hide');
+    var id = 'rcode-643E0F36' + currentIndex++;
+    div.attr('id', id);
+    $(this).before(div);
+    $(this).detach().appendTo(div);
+
+    // add a show code button right above
+    var showCodeText = $('<span>' + (showThis ? 'Hide' : 'Show') + '</span>');
+    var showCodeButton = $('<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm code-folding-btn pull-right float-right"></button>');
+    showCodeButton.append(showCodeText);
+    showCodeButton
+        .attr('data-toggle', 'collapse')
+        .attr('data-bs-toggle', 'collapse') // BS5
+        .attr('data-target', '#' + id)
+        .attr('data-bs-target', '#' + id)   // BS5
+        .attr('aria-expanded', showThis)
+        .attr('aria-controls', id);
+
+    var buttonRow = $('<div class="row"></div>');
+    var buttonCol = $('<div class="col-md-12"></div>');
+
+    buttonCol.append(showCodeButton);
+    buttonRow.append(buttonCol);
+
+    div.before(buttonRow);
+
+    // show the div if necessary
+    if (showThis) div.collapse('show');
+
+    // update state of button on show/hide
+    //   * Change text
+    //   * add a class for intermediate states styling
+    div.on('hide.bs.collapse', function () {
+      showCodeText.text('Show');
+      showCodeButton.addClass('btn-collapsing');
+    });
+    div.on('hidden.bs.collapse', function () {
+      showCodeButton.removeClass('btn-collapsing');
+    });
+    div.on('show.bs.collapse', function () {
+      showCodeText.text('Hide');
+      showCodeButton.addClass('btn-expanding');
+    });
+    div.on('shown.bs.collapse', function () {
+      showCodeButton.removeClass('btn-expanding');
+    });
+
+  });
+
+}
 </script>
 <style type="text/css">.hljs-literal {
 color: #990073;
@@ -4210,6 +4287,9 @@ display: none;
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -4226,11 +4306,19 @@ display: none;
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Mi título de Proyecto Personal</h1>
 <h4 class="author">Mi nombre y apellidos</h4>
-<h4 class="date">2026-11-30</h4>
+<h4 class="date">2026-12-16</h4>
 
 </div>
 
@@ -4522,6 +4610,46 @@ la tabla no tiene valor académico.
 
 REFERENCIA OFICIAL DE LOS ODS: https://sdgs.un.org/goals
 -->
+<pre class="r"><code># ============================================================
+# TABLA ODS — EDICIÓN DIRECTA
+# Para cada ODS marca con &quot;X&quot; UNA SOLA columna:
+#   No_procede | Bajo | Medio | Alto
+# Deja las demás columnas vacías (&quot;&quot;).
+# No es necesario ningún fichero externo.
+# ============================================================
+tb &lt;- tribble(
+  ~ODS,                                                                          ~No_procede, ~Bajo, ~Medio, ~Alto,
+  &quot;ODS 1.  Fin de la pobreza&quot;,                                                   &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 2.  Hambre cero&quot;,                                                         &quot;&quot;,         &quot;X&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 3.  Salud y bienestar&quot;,                                                   &quot;&quot;,         &quot;&quot;,    &quot;X&quot;,     &quot;&quot;,
+  &quot;ODS 4.  Educación de calidad&quot;,                                                &quot;&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;X&quot;,
+  &quot;ODS 5.  Igualdad de género&quot;,                                                  &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 6.  Agua limpia y saneamiento&quot;,                                           &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 7.  Energía asequible y no contaminante&quot;,                                 &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 8.  Trabajo decente y crecimiento económico&quot;,                             &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 9.  Industria, innovación e infraestructura&quot;,                             &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 10. Reducción de las desigualdades&quot;,                                      &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 11. Ciudades y comunidades sostenibles&quot;,                                  &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 12. Producción y consumo responsables&quot;,                                   &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 13. Acción por el clima&quot;,                                                 &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 14. Vida submarina&quot;,                                                      &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 15. Vida de ecosistemas terrestres&quot;,                                      &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 16. Paz, justicia e instituciones sólidas&quot;,                               &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;,
+  &quot;ODS 17. Alianzas para lograr los objetivos&quot;,                                  &quot;X&quot;,         &quot;&quot;,    &quot;&quot;,     &quot;&quot;
+)
+
+colnames(tb) &lt;- c(&quot;ODS&quot;, &quot;No procede&quot;, &quot;Bajo&quot;, &quot;Medio&quot;, &quot;Alto&quot;)
+
+kable(
+  tb,
+  caption = &quot;Grado de relación del proyecto con los objetivos de desarrollo sostenible (ODS)&quot;,
+  format = &quot;html&quot;,
+  table.attr = &#39;style=&quot;width:600px; margin-left: auto; margin-right: auto;&quot;&#39;
+) |&gt;
+  column_spec(2, extra_css = &quot;text-align: center;&quot;) |&gt;
+  column_spec(3, extra_css = &quot;text-align: center;&quot;) |&gt;
+  column_spec(4, extra_css = &quot;text-align: center;&quot;) |&gt;
+  column_spec(5, extra_css = &quot;text-align: center;&quot;)</code></pre>
 <table style="width:600px; margin-left: auto; margin-right: auto;">
 <caption>
 Grado de relación del proyecto con los objetivos de desarrollo
@@ -5641,21 +5769,90 @@ ESTRUCTURA DE LA GOOGLE SHEET (columnas de la plantilla):
                     la sesión
 ================================================================================
 -->
+<pre class="r"><code>gs4_deauth()
+SeguimientoActividadesProyecto &lt;- read_sheet(
+  &#39;https://docs.google.com/spreadsheets/d/1w07FWlS3cwTad0mZa_Tanl-LL32IPEQXUqNPXmslpSs/edit?usp=sharing&#39;
+) |&gt;
+  as_tibble()</code></pre>
 <p><strong>TOTAL HORAS TRABAJADAS EN EL PROYECTO:</strong> 4.9</p>
 <div id="horas-trabajadas-por-actividad" class="section level2 unnumbered">
 <h2 class="unnumbered">Horas trabajadas por actividad</h2>
-<div class="plotly html-widget html-fill-item" id="htmlwidget-1fd2a8089af531909874" style="width:672px;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-1fd2a8089af531909874">{"x":{"data":[{"orientation":"v","width":[0.90000000000000036,0.90000000000000013,0.89999999999999991],"base":[0,0,0],"x":[3,2,1],"y":[2.5,0.90000000000000002,1.5],"text":["ACTIVITY: Comprensión de los datos<br />HORAS: 2.5","ACTIVITY: Comprensión del negocio<br />HORAS: 0.9","ACTIVITY: Introducción<br />HORAS: 1.5"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(89,89,89,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[3,2,1],"y":[2.7000000000000002,1.1000000000000001,1.7],"text":[2.5,0.90000000000000002,1.5],"hovertext":["ACTIVITY: Comprensión de los datos<br />HORAS: 2.5<br />HORAS: 2.5","ACTIVITY: Comprensión del negocio<br />HORAS: 0.9<br />HORAS: 0.9","ACTIVITY: Introducción<br />HORAS: 1.5<br />HORAS: 1.5"],"textfont":{"size":11.338582677165356,"color":"rgba(0,0,255,1)"},"type":"scatter","mode":"text","hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":23.970112079701121,"r":7.9701120797011216,"b":92.621812684582764,"l":34.271481942714829},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,3.6000000000000001],"tickmode":"array","ticktext":["Introducción","Comprensión del negocio","Comprensión de los datos"],"tickvals":[1,2,3],"categoryorder":"array","categoryarray":["Introducción","Comprensión del negocio","Comprensión de los datos"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-45,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"y","title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-0.13500000000000001,2.835],"tickmode":"array","ticktext":["0","1","2"],"tickvals":[0,1,1.9999999999999998],"categoryorder":"array","categoryarray":["0","1","2"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"x","title":{"text":"HORAS TRABAJADAS","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":false,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":12.7521793275218}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"bfc03a32214b":{"x":{},"y":{},"type":"bar"},"bfc07cd51ca9":{"x":{},"y":{},"label":{}}},"cur_data":"bfc03a32214b","visdat":{"bfc03a32214b":["function (y) ","x"],"bfc07cd51ca9":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<pre class="r"><code># Vector con el orden canónico de las actividades (debe coincidir exactamente
+# con los valores registrados en la columna ACTIVITY de la Google Sheet)
+actividades &lt;- c(
+  &quot;Introducción&quot;,
+  &quot;Aportaciones del trabajo&quot;,
+  &quot;Comprensión del negocio&quot;,
+  &quot;Comprensión de los datos&quot;,
+  &quot;Preparación de los datos&quot;,
+  &quot;Modelado&quot;,
+  &quot;Evaluación&quot;,
+  &quot;Despliegue&quot;,
+  &quot;Conclusiones y Trabajo Futuro&quot;,
+  &quot;Otros&quot;
+)
+
+p &lt;- SeguimientoActividadesProyecto |&gt;
+  group_by(ACTIVITY) |&gt;
+  summarise(
+    HORAS = round(sum(MINUTES) / 60, digits = 1)
+  ) |&gt;
+  mutate(ACTIVITY = factor(ACTIVITY, levels = actividades)) |&gt;
+  ggplot(aes(ACTIVITY, HORAS)) +
+  geom_bar(stat = &quot;identity&quot;) +
+  geom_text(aes(label = HORAS), size = 3, colour = &quot;blue&quot;, nudge_y = 0.2) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x     = &quot;&quot;,
+    y     = &quot;HORAS TRABAJADAS&quot;,
+    title = &quot;&quot;
+  )
+
+ggplotly(p)</code></pre>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-9b5789b2c110b6ec9792" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-9b5789b2c110b6ec9792">{"x":{"data":[{"orientation":"v","width":[0.90000000000000036,0.90000000000000013,0.89999999999999991],"base":[0,0,0],"x":[3,2,1],"y":[2.5,0.90000000000000002,1.5],"text":["ACTIVITY: Comprensión de los datos<br />HORAS: 2.5","ACTIVITY: Comprensión del negocio<br />HORAS: 0.9","ACTIVITY: Introducción<br />HORAS: 1.5"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(89,89,89,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[3,2,1],"y":[2.7000000000000002,1.1000000000000001,1.7],"text":[2.5,0.90000000000000002,1.5],"hovertext":["ACTIVITY: Comprensión de los datos<br />HORAS: 2.5<br />HORAS: 2.5","ACTIVITY: Comprensión del negocio<br />HORAS: 0.9<br />HORAS: 0.9","ACTIVITY: Introducción<br />HORAS: 1.5<br />HORAS: 1.5"],"textfont":{"size":11.338582677165356,"color":"rgba(0,0,255,1)"},"type":"scatter","mode":"text","hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":23.970112079701121,"r":7.9701120797011216,"b":92.621812684582764,"l":34.271481942714829},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,3.6000000000000001],"tickmode":"array","ticktext":["Introducción","Comprensión del negocio","Comprensión de los datos"],"tickvals":[1,2,3],"categoryorder":"array","categoryarray":["Introducción","Comprensión del negocio","Comprensión de los datos"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-45,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"y","title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-0.13500000000000001,2.835],"tickmode":"array","ticktext":["0","1","2"],"tickvals":[0,1,1.9999999999999998],"categoryorder":"array","categoryarray":["0","1","2"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"x","title":{"text":"HORAS TRABAJADAS","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":false,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":12.7521793275218}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"55386dd94529":{"x":{},"y":{},"type":"bar"},"553817877173":{"x":{},"y":{},"label":{}}},"cur_data":"55386dd94529","visdat":{"55386dd94529":["function (y) ","x"],"553817877173":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 <div id="horas-trabajadas-por-semana" class="section level2 unnumbered">
 <h2 class="unnumbered">Horas trabajadas por semana</h2>
-<div class="plotly html-widget html-fill-item" id="htmlwidget-537442779c8089937c21" style="width:672px;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-537442779c8089937c21">{"x":{"data":[{"orientation":"v","width":[0.89999999999999991,0.90000000000000013],"base":[0,0],"x":[1,2],"y":[2.3999999999999999,2.5],"text":["etiqueta: 01 sep.<br />HORAS: 2.4","etiqueta: 08 sep.<br />HORAS: 2.5"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(89,89,89,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1,2],"y":[2.6000000000000001,2.7000000000000002],"text":[2.3999999999999999,2.5],"hovertext":["etiqueta: 01 sep.<br />HORAS: 2.4<br />HORAS: 2.4","etiqueta: 08 sep.<br />HORAS: 2.5<br />HORAS: 2.5"],"textfont":{"size":11.338582677165356,"color":"rgba(0,0,255,1)"},"type":"scatter","mode":"text","hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":23.970112079701121,"r":7.9701120797011216,"b":52.280121103292835,"l":34.271481942714829},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,2.6000000000000001],"tickmode":"array","ticktext":["01 sep.","08 sep."],"tickvals":[1,2],"categoryorder":"array","categoryarray":["01 sep.","08 sep."],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-45,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"y","title":{"text":"FECHA INICIO SEMANA","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-0.13500000000000001,2.835],"tickmode":"array","ticktext":["0","1","2"],"tickvals":[0,1,1.9999999999999998],"categoryorder":"array","categoryarray":["0","1","2"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"x","title":{"text":"HORAS TRABAJADAS","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":false,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":12.7521793275218}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"bfc08e2b3f":{"x":{},"y":{},"type":"bar"},"bfc054cabb1":{"x":{},"y":{},"label":{}}},"cur_data":"bfc08e2b3f","visdat":{"bfc08e2b3f":["function (y) ","x"],"bfc054cabb1":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<pre class="r"><code>p &lt;- SeguimientoActividadesProyecto |&gt;
+  mutate(
+    semana_inicio = floor_date(as.Date(START), unit = &quot;week&quot;, week_start = 1)
+  ) |&gt;
+  group_by(semana_inicio) |&gt;
+  summarise(
+    HORAS = round(sum(MINUTES) / 60, digits = 1)
+  ) |&gt;
+  arrange(semana_inicio) |&gt;
+  mutate(
+    etiqueta = format(semana_inicio, &quot;%d %b&quot;)  # ej. &quot;03 feb&quot;, &quot;10 feb&quot;
+  ) |&gt;
+  mutate(etiqueta = factor(etiqueta, levels = etiqueta)) |&gt;  # preserva orden cronológico en el eje X
+  ggplot(aes(etiqueta, HORAS)) +
+  geom_bar(stat = &quot;identity&quot;) +
+  geom_text(aes(label = HORAS), size = 3, colour = &quot;blue&quot;, nudge_y = 0.2) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x     = &quot;FECHA INICIO SEMANA&quot;,
+    y     = &quot;HORAS TRABAJADAS&quot;,
+    title = &quot;&quot;
+  )
+
+ggplotly(p)</code></pre>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-5dbfcd0d66ee22084a52" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-5dbfcd0d66ee22084a52">{"x":{"data":[{"orientation":"v","width":[0.89999999999999991,0.90000000000000013],"base":[0,0],"x":[1,2],"y":[2.3999999999999999,2.5],"text":["etiqueta: 01 sep.<br />HORAS: 2.4","etiqueta: 08 sep.<br />HORAS: 2.5"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(89,89,89,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1,2],"y":[2.6000000000000001,2.7000000000000002],"text":[2.3999999999999999,2.5],"hovertext":["etiqueta: 01 sep.<br />HORAS: 2.4<br />HORAS: 2.4","etiqueta: 08 sep.<br />HORAS: 2.5<br />HORAS: 2.5"],"textfont":{"size":11.338582677165356,"color":"rgba(0,0,255,1)"},"type":"scatter","mode":"text","hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":23.970112079701121,"r":7.9701120797011216,"b":52.280121103292835,"l":34.271481942714829},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,2.6000000000000001],"tickmode":"array","ticktext":["01 sep.","08 sep."],"tickvals":[1,2],"categoryorder":"array","categoryarray":["01 sep.","08 sep."],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-45,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"y","title":{"text":"FECHA INICIO SEMANA","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-0.13500000000000001,2.835],"tickmode":"array","ticktext":["0","1","2"],"tickvals":[0,1,1.9999999999999998],"categoryorder":"array","categoryarray":["0","1","2"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.9850560398505608,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":12.7521793275218},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0,"zeroline":false,"anchor":"x","title":{"text":"HORAS TRABAJADAS","font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":false,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":12.7521793275218}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"5538382fa83":{"x":{},"y":{},"type":"bar"},"55387c3b3f6e":{"x":{},"y":{},"label":{}}},"cur_data":"5538382fa83","visdat":{"5538382fa83":["function (y) ","x"],"55387c3b3f6e":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 <div id="desglose-detallado-por-sesión-de-trabajo" class="section level2 unnumbered">
 <h2 class="unnumbered">Desglose detallado por sesión de trabajo</h2>
-<div class="datatables html-widget html-fill-item" id="htmlwidget-e735482dda263b7a86c6" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-e735482dda263b7a86c6">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4"],["2025-09-01T16:05:22Z","2025-09-02T18:22:20Z","2025-09-10T20:24:20Z","2025-09-11T10:50:43Z"],["2025-09-01T17:00:05Z","2025-09-02T19:50:14Z","2025-09-10T21:54:44Z","2025-09-11T11:51:56Z"],[54.7,87.90000000000001,90.40000000000001,61.2],["Comprensión del negocio","Comprensión de los datos","Introducción","Comprensión de los datos"],["búsqueda del tema","modelo validación tema","estado actual","incorporar a la memoria los datos de la propuesta de proyecto presentada para validación"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>START<\/th>\n      <th>END<\/th>\n      <th>MINUTES<\/th>\n      <th>ACTIVITY<\/th>\n      <th>FINAL COMMENT<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"scrollX":true,"scrollY":"400px","paging":false,"columnDefs":[{"className":"dt-right","targets":3},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"START","targets":1},{"name":"END","targets":2},{"name":"MINUTES","targets":3},{"name":"ACTIVITY","targets":4},{"name":"FINAL COMMENT","targets":5}],"order":[],"autoWidth":false,"orderClasses":false},"selection":{"mode":"multiple","selected":null,"target":"row","selectable":null}},"evals":[],"jsHooks":[]}</script>
+<pre class="r"><code>SeguimientoActividadesProyecto |&gt;
+  datatable(
+    options = list(
+      scrollX = TRUE,    # Scroll horizontal si la tabla es muy ancha
+      scrollY = &quot;400px&quot;, # Scroll vertical con altura fija
+      paging  = FALSE    # Sin paginación: todas las filas visibles con scroll
+    )
+  )</code></pre>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-11ee2867712d4360e1f2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-11ee2867712d4360e1f2">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4"],["2025-09-01T16:05:22Z","2025-09-02T18:22:20Z","2025-09-10T20:24:20Z","2025-09-11T10:50:43Z"],["2025-09-01T17:00:05Z","2025-09-02T19:50:14Z","2025-09-10T21:54:44Z","2025-09-11T11:51:56Z"],[54.7,87.90000000000001,90.40000000000001,61.2],["Comprensión del negocio","Comprensión de los datos","Introducción","Comprensión de los datos"],["búsqueda del tema","modelo validación tema","estado actual","incorporar a la memoria los datos de la propuesta de proyecto presentada para validación"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>START<\/th>\n      <th>END<\/th>\n      <th>MINUTES<\/th>\n      <th>ACTIVITY<\/th>\n      <th>FINAL COMMENT<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"scrollX":true,"scrollY":"400px","paging":false,"columnDefs":[{"className":"dt-right","targets":3},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"START","targets":1},{"name":"END","targets":2},{"name":"MINUTES","targets":3},{"name":"ACTIVITY","targets":4},{"name":"FINAL COMMENT","targets":5}],"order":[],"autoWidth":false,"orderClasses":false},"selection":{"mode":"multiple","selected":null,"target":"row","selectable":null}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 
@@ -5692,6 +5889,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
