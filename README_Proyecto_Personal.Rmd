@@ -589,7 +589,7 @@ Las gráficas son el elemento más visible de la memoria. Una mala gráfica comu
 
 - **Las primeras gráficas ilustran los conceptos de forma general y clara.** No se debe empezar el análisis con gráficas muy detalladas o de subconjuntos específicos. Las primeras visualizaciones deben dar una visión global del fenómeno estudiado antes de entrar en detalles. Lo primero que hay que hacer es una **visión general visual de los diferentes indicadores con los que vamos a trabajar**, y para ello se usa un primer `facet_wrap`: **un indicador por panel** y, en cada panel, la evolución de las series temporales originales para algunas **áreas geográficas de referencia**, como Canarias, España, UE-27 o World.
 
-- **Calidad profesional: sin textos solapados ni códigos visibles, y autocontenidas.** Los ejes deben tener etiquetas legibles, sin textos solapados ni cortados, las leyendas no deben solaparse con los datos y los títulos deben ser informativos. El tamaño de fuente debe ser legible: usa `theme_minimal()` o similar y ajústalo si hay muchas categorías. Además, cada gráfica debe ser **autocontenida**: entenderse sin ambigüedad con la sola información que aparece en ella; si hace falta, añade un `fig.cap` en el chunk para explicarla mejor.
+- **Calidad profesional: sin textos solapados ni códigos visibles, y autocontenidas.** Los ejes deben tener etiquetas legibles, sin textos solapados ni cortados, las leyendas no deben solaparse con los datos y los títulos deben ser informativos. El tamaño de fuente debe ser legible: usa `theme_minimal()` o similar y ajústalo si hay muchas categorías. Además, cada gráfica debe ser **autocontenida**: entenderse sin ambigüedad con la sola información que aparece en ella, con su título y su pie (ver el punto siguiente).
 
     > **Sobre las etiquetas identificativas en los gráficos**: Para que un gráfico se entienda no puede usar códigos como etiquetas identificativas, es decir si, por ejemplo aparecen CCAA, no se pueden identificar en el gráfico por su código (por ejemplo "ES70" en lugar de "Canarias"). Además si las etiquetas son largas hay que cambiarlas por cortas que quepan en el gráfico, esto pasa con frecuencia por ejemplo,  en sectores económicos o enfermedades que pueden tener nombres muy largos. También hay que acortar nombres de regiones cuando son innecesariamente largos para identificarlos. Por ejemplo "Comunidad Foral de Navarra" se puede sustituir por "Navarra"
 
@@ -614,7 +614,23 @@ Las gráficas son el elemento más visible de la memoria. Una mala gráfica comu
     </div>
 
 
-- **Todas las gráficas dinámicas.** Todas las visualizaciones de la memoria deben ser interactivas (Plotly o similar). Una gráfica estática de ggplot sin convertir con `ggplotly()` o `renderPlotly()` no cumple este criterio. El título, subtítulo o `fig.cap` deben identificar claramente qué muestra la gráfica.
+- **Todas las figuras y tablas con pie (*caption*).** Como en un artículo o en el libro de la asignatura, cada figura y cada tabla de la memoria lleva debajo (las tablas, encima) un pie que dice **qué muestra** (variable, áreas geográficas, periodo) y **de dónde salen los datos**, en una o dos frases. El pie complementa al título del gráfico, no lo repite. En la figura de CRISP-DM de la sección *Metodología* del modelo de memoria tienes el primer ejemplo.
+
+    * **Figuras** (`ggplot`, `ggplotly()`, mapas, imágenes): opción `fig.cap` en la cabecera del chunk.
+    * **Tablas**: argumento `caption` de `knitr::kable()` o de `DT::datatable()`.
+    * **No escribas «Figura 1» ni «Tabla 1» en el pie**: la numeración la añade sola `estilos.css`. Como el número cambia al añadir o quitar figuras, en el texto refiérete a ellas como «la figura siguiente» o «la tabla anterior».
+
+    ````
+    `r ''````{r, fig.cap = "Evolución de la tasa de paro en Canarias y España (2002-2025). Fuente: INE, EPA."}
+    ggplotly(p)
+    ```
+
+    `r ''````{r}
+    poblacion |> knitr::kable(caption = "Población por isla en 2025. Fuente: ISTAC.")
+    ```
+    ````
+
+- **Todas las gráficas dinámicas.** Todas las visualizaciones de la memoria deben ser interactivas (Plotly o similar). Una gráfica estática de ggplot sin convertir con `ggplotly()` o `renderPlotly()` no cumple este criterio. El título, el subtítulo y el pie (`fig.cap`) deben identificar claramente qué muestra la gráfica.
 
 - **No repetir la misma gráfica cambiando los datos.** Si una gráfica de serie temporal funciona bien para un atributo, no la repitas para otros cinco atributos consecutivos con el mismo código. Usa `facet_wrap` o presenta un selector interactivo en el dashboard.
 
@@ -626,7 +642,8 @@ Las gráficas son el elemento más visible de la memoria. Una mala gráfica comu
     <div class="tabla-scroll-xy">
 
     `r ''````{r}
-    datos |> select(region, fecha, valor) |> slice(1:10) |> knitr::kable()
+    datos |> select(region, fecha, valor) |> slice(1:10) |>
+      knitr::kable(caption = "Primeras filas de la tabla procesada.")
     ```
 
     </div>

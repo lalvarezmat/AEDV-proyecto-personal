@@ -10,7 +10,7 @@
 
 
 
-<meta name="date" content="2026-12-16" />
+<meta name="date" content="2026-12-19" />
 
 <title>Proyecto Personal AEDV — Guía de trabajo</title>
 
@@ -1457,6 +1457,34 @@ color: #444444;
 margin-bottom: 6px;
 font-size: 15px;
 }
+
+body { counter-reset: figura tabla; }
+p.caption {
+font-size: 14px;
+color: #555555;
+font-style: italic;
+text-align: center;
+margin-top: 6px;
+}
+p.caption::before {
+counter-increment: figura;
+content: "Figura " counter(figura) ". ";
+font-weight: bold;
+font-style: normal;
+}
+table caption {
+font-size: 14px;
+color: #555555;
+font-style: italic;
+text-align: center;
+caption-side: top;
+}
+table caption::before {
+counter-increment: tabla;
+content: "Tabla " counter(tabla) ". ";
+font-weight: bold;
+font-style: normal;
+}
 </style>
 
 
@@ -1617,7 +1645,7 @@ border-radius: 0px;
 
 <h1 class="title toc-ignore">Proyecto Personal AEDV — Guía de
 trabajo</h1>
-<h4 class="date">2026-12-16</h4>
+<h4 class="date">2026-12-19</h4>
 
 </div>
 
@@ -3174,8 +3202,8 @@ solaparse con los datos y los títulos deben ser informativos. El tamaño
 de fuente debe ser legible: usa <code>theme_minimal()</code> o similar y
 ajústalo si hay muchas categorías. Además, cada gráfica debe ser
 <strong>autocontenida</strong>: entenderse sin ambigüedad con la sola
-información que aparece en ella; si hace falta, añade un
-<code>fig.cap</code> en el chunk para explicarla mejor.</p>
+información que aparece en ella, con su título y su pie (ver el punto
+siguiente).</p>
 <blockquote>
 <p><strong>Sobre las etiquetas identificativas en los gráficos</strong>:
 Para que un gráfico se entienda no puede usar códigos como etiquetas
@@ -3214,12 +3242,38 @@ APTO</strong></p>
 requisitos de calidad. Basta con que algunos no los cumplan para que el
 proyecto no se considere apto.
 </div></li>
+<li><p><strong>Todas las figuras y tablas con pie
+(<em>caption</em>).</strong> Como en un artículo o en el libro de la
+asignatura, cada figura y cada tabla de la memoria lleva debajo (las
+tablas, encima) un pie que dice <strong>qué muestra</strong> (variable,
+áreas geográficas, periodo) y <strong>de dónde salen los datos</strong>,
+en una o dos frases. El pie complementa al título del gráfico, no lo
+repite. En la figura de CRISP-DM de la sección <em>Metodología</em> del
+modelo de memoria tienes el primer ejemplo.</p>
+<ul>
+<li><strong>Figuras</strong> (<code>ggplot</code>,
+<code>ggplotly()</code>, mapas, imágenes): opción <code>fig.cap</code>
+en la cabecera del chunk.</li>
+<li><strong>Tablas</strong>: argumento <code>caption</code> de
+<code>knitr::kable()</code> o de <code>DT::datatable()</code>.</li>
+<li><strong>No escribas «Figura 1» ni «Tabla 1» en el pie</strong>: la
+numeración la añade sola <code>estilos.css</code>. Como el número cambia
+al añadir o quitar figuras, en el texto refiérete a ellas como «la
+figura siguiente» o «la tabla anterior».</li>
+</ul>
+<pre><code>```{r, fig.cap = &quot;Evolución de la tasa de paro en Canarias y España (2002-2025). Fuente: INE, EPA.&quot;}
+ggplotly(p)
+```
+
+```{r}
+poblacion |&gt; knitr::kable(caption = &quot;Población por isla en 2025. Fuente: ISTAC.&quot;)
+```</code></pre></li>
 <li><p><strong>Todas las gráficas dinámicas.</strong> Todas las
 visualizaciones de la memoria deben ser interactivas (Plotly o similar).
 Una gráfica estática de ggplot sin convertir con <code>ggplotly()</code>
-o <code>renderPlotly()</code> no cumple este criterio. El título,
-subtítulo o <code>fig.cap</code> deben identificar claramente qué
-muestra la gráfica.</p></li>
+o <code>renderPlotly()</code> no cumple este criterio. El título, el
+subtítulo y el pie (<code>fig.cap</code>) deben identificar claramente
+qué muestra la gráfica.</p></li>
 <li><p><strong>No repetir la misma gráfica cambiando los datos.</strong>
 Si una gráfica de serie temporal funciona bien para un atributo, no la
 repitas para otros cinco atributos consecutivos con el mismo código. Usa
@@ -3251,7 +3305,8 @@ y el recuadro no tiene nada que desplazar. Por ejemplo:</p>
 <pre><code>&lt;div class=&quot;tabla-scroll-xy&quot;&gt;
 
 ```{r}
-datos |&gt; select(region, fecha, valor) |&gt; slice(1:10) |&gt; knitr::kable()
+datos |&gt; select(region, fecha, valor) |&gt; slice(1:10) |&gt;
+  knitr::kable(caption = &quot;Primeras filas de la tabla procesada.&quot;)
 ```
 
 &lt;/div&gt;</code></pre></li>

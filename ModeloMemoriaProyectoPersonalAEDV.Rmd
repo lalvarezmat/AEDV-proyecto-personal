@@ -489,10 +489,26 @@ NOTA: Esta sección describe la metodología de desarrollo CRISP-DM que se usar�
 
 Utilizaremos la metodología de desarrollo CRISP-DM (Cross Industry Standard Process for Data Mining), un marco ampliamente utilizado para proyectos de Ciencias de Datos. En la siguiente figura se presenta un diagrama con las diferentes fases de esta metodología que a continuación describimos con más detalle:
 
-<center>
-<img src="https://ctim.es/AEDV/1200px-CRISP-DM_Process_Diagram1.5x.png" width="40%" />
-<p style="font-size: 14px; color: gray;"><em>Figura 1. Diagrama de la metodología de desarrollo CRISP-DM.</em></p>
-</center>
+<!--
+PIES DE FIGURA Y DE TABLA (CAPTIONS):
+TODAS las figuras y tablas de la memoria llevan un pie (caption), como la
+figura siguiente:
+  - Figuras (ggplot, ggplotly, leaflet, imágenes): opción fig.cap en la cabecera
+    del chunk, por ejemplo
+      fig.cap = "Evolución de la tasa de paro en Canarias y España (2002-2025). Fuente: INE."
+  - Tablas: argumento caption de knitr::kable() o de DT::datatable(), por ejemplo
+      knitr::kable(tabla, caption = "Población por isla en 2025. Fuente: ISTAC.")
+  - El pie dice QUÉ muestra (variable, áreas geográficas, periodo) y la FUENTE
+    de los datos, en una o dos frases. Complementa al título del gráfico, no lo
+    repite.
+  - NO escribas "Figura 1" ni "Tabla 1" en el pie: la numeración la añade sola
+    estilos.css. Como el número cambia si añades o quitas figuras, en el texto
+    refiérete a ellas como "la figura siguiente" o "la tabla anterior".
+-->
+
+```{r crisp-dm, echo=FALSE, out.width="40%", fig.align="center", fig.cap="Diagrama de la metodología de desarrollo CRISP-DM."}
+knitr::include_graphics("https://ctim.es/AEDV/1200px-CRISP-DM_Process_Diagram1.5x.png")
+```
 
 * **Comprensión del negocio**. A partir de los objetivos y las preguntas de investigación del proyecto, se realiza la búsqueda y evaluación de fuentes de información y datos, y se describe la estrategia seguida para seleccionar los datasets, incluido el uso de la IA.
 
@@ -774,8 +790,12 @@ calor (heatmaps), mapas coropléticos (leaflet), scatter plots exploratorios.
     pasan TODAS a dinámicas (plotly).
   - Revisa cada gráfica con el recuadro "Algunos errores a evitar en los
     gráficos" del README del proyecto (área "Visualizaciones en la memoria").
+  - Cada gráfica lleva su pie con fig.cap (ver la nota PIES DE FIGURA Y DE
+    TABLA de la sección Metodología).
 
 SOBRE LAS TABLAS:
+Cada tabla lleva su pie con el argumento caption de knitr::kable() o de
+DT::datatable() (ver la nota PIES DE FIGURA Y DE TABLA de la sección Metodología).
 Si una tabla tiene demasiadas filas o columnas, recórtala antes de mostrarla
 (select() para las columnas relevantes, slice(1:10) o filter() para las filas),
 termínala con knitr::kable() y envuelve el chunk en <div class="tabla-scroll-xy">
@@ -1108,6 +1128,8 @@ la reflexión global, sin repetirlo.
 | GitHub Copilot | Licencia estudiante | Autocompletado de código en RStudio |
 | Gemini | Gratuito | Búsqueda de información sobre el dominio del proyecto |
 
+Table: Agentes de IA utilizados en el proyecto, coste y uso principal.
+
 *Sustituye estas filas por las herramientas que hayas usado realmente. En "Uso principal" basta una frase breve por agente.*
 
 ## Organización del trabajo con la IA en AEDV {-}
@@ -1254,7 +1276,7 @@ SeguimientoActividadesProyecto <- read_sheet(
 
 
 
-```{r seguimiento-por-actividad, cache=FALSE}
+```{r seguimiento-por-actividad, cache=FALSE, fig.cap="Horas dedicadas al proyecto en cada actividad, según la Google Sheet de seguimiento."}
 # Vector con el orden canónico de las actividades (debe coincidir exactamente
 # con los valores registrados en la columna ACTIVITY de la Google Sheet)
 actividades <- c(
@@ -1294,7 +1316,7 @@ ggplotly(p)
 
 
 
-```{r seguimiento-por-semana, cache=FALSE}
+```{r seguimiento-por-semana, cache=FALSE, fig.cap="Horas dedicadas al proyecto cada semana, según la Google Sheet de seguimiento."}
 p <- SeguimientoActividadesProyecto |>
   mutate(
     semana_inicio = floor_date(as.Date(START), unit = "week", week_start = 1)
@@ -1328,6 +1350,7 @@ ggplotly(p)
 ```{r seguimiento-tabla, cache=FALSE}
 SeguimientoActividadesProyecto |>
   datatable(
+    caption = "Sesiones de trabajo registradas en la Google Sheet de seguimiento.",
     options = list(
       scrollX = TRUE,    # Scroll horizontal si la tabla es muy ancha
       scrollY = "400px", # Scroll vertical con altura fija
