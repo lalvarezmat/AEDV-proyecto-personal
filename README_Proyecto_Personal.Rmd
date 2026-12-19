@@ -221,7 +221,7 @@ SeguimientoActividadesProyecto <- read_sheet(
 No necesitas introducir a mano ni la hora de inicio ni la duración. **Cierra siempre la actividad que has abierto** antes de empezar otra o de dejarlo por hoy: una fila sin la nota final se queda sin minutos calculados y aparece como actividad incompleta, lo que hace que la hoja deje de ser coherente.
 </div>
 
-La columna `ACTIVITY` debe coincidir exactamente con los valores del vector `actividades` definido en el chunk `seguimiento-por-actividad` de la memoria (`"Introducción"`, `"Comprensión del negocio"`, etc.).
+La columna `ACTIVITY` debe coincidir exactamente con los valores del vector `actividades` definido en el chunk de la gráfica *Horas trabajadas por actividad* (Anexo II de la memoria) (`"Introducción"`, `"Comprensión del negocio"`, etc.).
 
 ---
 
