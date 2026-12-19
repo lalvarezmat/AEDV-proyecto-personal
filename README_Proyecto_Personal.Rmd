@@ -498,7 +498,7 @@ La evaluación del proyecto personal se estructura en torno a 30 criterios agrup
 | 15 | Análisis de atributos: elección correcta de atributos para PCA; matriz de correlación, biplot y k-means (`aedv_`) en Modelado y varianza explicada en Evaluación | | | ✓ |
 | | ***Visualizaciones en la memoria*** | | | |
 | 16 | Primeras gráficas ilustran los conceptos de forma general | | ✓ | ✓ |
-| 17 | Gráficas de calidad profesional, sin solapamientos y autocontenidas | | ✓ | ✓ |
+| 17 | Gráficas de calidad profesional, sin solapamientos y autocontenidas, con [pie de figura](#pies-figura) (y las tablas, con pie de tabla) | | ✓ | ✓ |
 | 18 | Todas las gráficas dinámicas con identificación | | | ✓ |
 | 19 | No repetir la misma gráfica con datos distintos | | ✓ | ✓ |
 | 20 | Tipos requeridos: series temporales con `facet_wrap`, disco, barra, HeatMap, caja | | ✓ | ✓ |
@@ -614,7 +614,7 @@ Las gráficas son el elemento más visible de la memoria. Una mala gráfica comu
     </div>
 
 
-- **Todas las figuras y tablas con pie (*caption*).** Como en un artículo o en el libro de la asignatura, cada figura y cada tabla de la memoria lleva debajo (las tablas, encima) un pie que dice **qué muestra** (variable, áreas geográficas, periodo) y **de dónde salen los datos**, en una o dos frases. El pie complementa al título del gráfico, no lo repite. En la figura de CRISP-DM de la sección *Metodología* del modelo de memoria tienes el primer ejemplo.
+- <span id="pies-figura"></span>**Todas las figuras y tablas con pie (*caption*).** Forma parte del criterio 17 de la rúbrica (gráficas autocontenidas). Como en un artículo o en el libro de la asignatura, cada figura y cada tabla de la memoria lleva debajo (las tablas, encima) un pie que dice **qué muestra** (variable, áreas geográficas, periodo) y **de dónde salen los datos**, en una o dos frases. El pie complementa al título del gráfico, no lo repite. En la figura de CRISP-DM de la sección *Metodología* del modelo de memoria tienes el primer ejemplo.
 
     * **Figuras** (`ggplot`, `ggplotly()`, mapas, imágenes): opción `fig.cap` en la cabecera del chunk.
     * **Tablas**: argumento `caption` de `knitr::kable()` o de `DT::datatable()`.
