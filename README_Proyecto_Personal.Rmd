@@ -598,6 +598,7 @@ Las gráficas son el elemento más visible de la memoria. Una mala gráfica comu
 
     * Demasiada información para el tipo de gráfico.
     * Ausencia de títulos/subtítulos (los gráficos deben ser autocontenidos).
+    * Figuras o tablas sin [pie](#pies-figura) (`fig.cap` o `caption`).
     * Texto en los gráficos muy pequeño.
     * Texto en los gráficos que se solapa o se sale de la zona visible.
     * Colores mal elegidos o poco representativos.
