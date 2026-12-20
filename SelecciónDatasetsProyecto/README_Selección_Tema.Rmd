@@ -58,9 +58,9 @@ Conviene saberlo porque regenerar un catálogo es un proceso **largo**: recorre 
 
 | Fuente | Datasets recorridos | Duración aproximada |
 |---|---|---|
-| ISTAC (indicadores) | 402 | ~1 hora |
-| ISTAC (recursos estadísticos) | 3.565 | ~2 h 30 min |
-| EUROSTAT | 3.121 | ~25 minutos |
+| ISTAC (indicadores) | 405 | entre 35 minutos y 1 hora |
+| ISTAC (recursos estadísticos) | 3.578 | entre 2 h 30 min y 3 horas |
+| EUROSTAT | 3.324 | entre 25 minutos y 1 hora |
 | INE | 7.253 | **entre 4 h 30 min y 9 horas** (según lo rápido que responda la API) |
 | Banco Mundial | 16.643 | **entre 5 y 16 horas** (según lo rápido que responda la API) |
 
