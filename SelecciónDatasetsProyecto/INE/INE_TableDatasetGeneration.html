@@ -10,7 +10,7 @@
 
 
 
-<meta name="date" content="2026-11-20" />
+<meta name="date" content="2026-12-19" />
 
 <title>Generación de la tabla con información datasets del INE usando la librería ineapir</title>
 
@@ -363,7 +363,7 @@ display: none;
 
 <h1 class="title toc-ignore">Generación de la tabla con información
 datasets del INE usando la librería <code>ineapir</code></h1>
-<h4 class="date">2026-11-20</h4>
+<h4 class="date">2026-12-19</h4>
 
 </div>
 
@@ -512,7 +512,7 @@ y tipo de coste.</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -546,7 +546,7 @@ y tipo de coste.</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -563,7 +563,7 @@ tipo de coste y corregido de efectos de calendario</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -580,7 +580,7 @@ tipo de coste y corregido de efectos de calendario</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -597,7 +597,7 @@ tipo de coste y corregido de efectos estacionales y de calendario</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -614,7 +614,7 @@ tipo de coste y corregido de efectos estacionales y de calendario</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -631,7 +631,7 @@ CNAE-09 y tipo de coste</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -648,7 +648,7 @@ CNAE-09 y tipo de coste</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -665,7 +665,7 @@ CNAE-09, tipo de coste y corregido de efectos de calendario</td>
 <td align="left">T1</td>
 <td align="left">2000</td>
 <td align="left">null</td>
-<td align="left">Tue Sep 08 09:00:00 CEST 2026</td>
+<td align="left">Wed Dec 09 09:00:00 CET 2026</td>
 <td align="left">ICLA</td>
 <td align="left">Índice de Coste Laboral Armonizado</td>
 <td align="left">NA</td>
@@ -840,7 +840,11 @@ columna_periodo &lt;- function(data){
 # NOTA: el timeout NO hace que se pierdan datasets. Solo convierte una espera
 # infinita en un error, que los reintentos vuelven a intentar; si aun así falla,
 # el dataset queda marcado con &quot;-&quot;/&quot;*&quot; y se ve en el catálogo.
-options(timeout = 60)
+# El límite es para la descarga COMPLETA, no para la espera de respuesta: con 60 s
+# las tablas más grandes (130-170 MB, como la 36166 de defunciones semanales o la
+# 32468 de nacimientos) no llegaban a bajar nunca y salían como &quot;*&quot; (pasó el
+# 2026-11-20). 600 s cubren esas tablas y siguen evitando las esperas infinitas.
+options(timeout = 600)
 
 LOG &lt;- &quot;INE_TableDatasetGeneration.log&quot;
 cat(format(Sys.time()), &quot;- inicio del recorrido\n&quot;, file = LOG)

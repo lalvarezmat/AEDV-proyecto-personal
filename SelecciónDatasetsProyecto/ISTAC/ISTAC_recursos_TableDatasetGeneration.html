@@ -10,7 +10,7 @@
 
 
 
-<meta name="date" content="2026-11-21" />
+<meta name="date" content="2026-12-19" />
 
 <title>Catálogo de los recursos estadísticos del ISTAC</title>
 
@@ -363,7 +363,7 @@ display: none;
 
 <h1 class="title toc-ignore">Catálogo de los recursos estadísticos del
 ISTAC</h1>
-<h4 class="date">2026-11-21</h4>
+<h4 class="date">2026-12-19</h4>
 
 </div>
 
@@ -383,8 +383,8 @@ p { font-size: 14px; margin-bottom: 10px;
 </style>
 <p>El ISTAC publica sus datos a través de dos API. El catálogo
 <strong>ISTAC_indicadores.xlsx</strong> (generado por
-<strong>ISTAC_indicadores_TableDatasetGeneration.Rmd</strong>) recoge los
-<strong>indicadores</strong>, unas 400 series ya elaboradas. Este
+<strong>ISTAC_indicadores_TableDatasetGeneration.Rmd</strong>) recoge
+los <strong>indicadores</strong>, unas 400 series ya elaboradas. Este
 documento recorre la otra, la <strong>API de recursos
 estadísticos</strong>, que contiene todas las tablas que publica cada
 operación estadística del ISTAC (unas 5.000), y genera dos
@@ -479,7 +479,7 @@ repeat{
 # CADA DATASET APARECE UNA VEZ POR VERSIÓN: NOS QUEDAMOS CON LOS IDENTIFICADORES
 ids &lt;- unique(listado$id)
 cat(&quot;Versiones publicadas desde&quot;, ANIO_MINIMO, &quot;:&quot;, nrow(listado), &quot; datasets distintos:&quot;, length(ids), &quot;\n&quot;)</code></pre>
-<pre><code>## Versiones publicadas desde 2024 : 22555  datasets distintos: 3565</code></pre>
+<pre><code>## Versiones publicadas desde 2024 : 22992  datasets distintos: 3578</code></pre>
 </div>
 <div id="niveles-territoriales" class="section level1" number="2">
 <h1><span class="header-section-number">2</span> Niveles
@@ -641,7 +641,7 @@ candidatos &lt;- meta |&gt;
          as.integer(substr(lastDate, 1, 4)) &gt;= ANIO_MINIMO,
          n.periodos &gt;= umbral_periodos[freq])
 cat(&quot;Datasets:&quot;, nrow(meta), &quot; se descargan los datos de:&quot;, nrow(candidatos), &quot;\n&quot;)</code></pre>
-<pre><code>## Datasets: 3565  se descargan los datos de: 1381</code></pre>
+<pre><code>## Datasets: 3578  se descargan los datos de: 1402</code></pre>
 </div>
 <div id="segunda-pasada-datos-de-los-candidatos" class="section level1" number="4">
 <h1><span class="header-section-number">4</span> Segunda pasada: datos
@@ -672,9 +672,10 @@ for(k in seq_len(nrow(candidatos))){
   log_avance(&quot;datos&quot;, k, nrow(candidatos), id,
              as.numeric(difftime(Sys.time(), t.inicio, units = &quot;secs&quot;)),
              paste0(&quot;geo=&quot;, geo, &quot; n.obs=&quot;, sum(!is.na(tb$valor))))
-}
-
-# CATÁLOGO COMPLETO: METADATOS DE TODOS, CORREGIDOS CON LOS DATOS DE LOS CANDIDATOS
+}</code></pre>
+<pre><code>## &lt;curl_error_operation_timedout in curl::curl_fetch_memory(url, handle = handle): Timeout was reached [datos.canarias.es]:
+## Resolving timed out after 10017 milliseconds&gt;</code></pre>
+<pre class="r"><code># CATÁLOGO COMPLETO: METADATOS DE TODOS, CORREGIDOS CON LOS DATOS DE LOS CANDIDATOS
 columnas_datos &lt;- c(&quot;dim.geo&quot;, &quot;n.reg&quot;, &quot;n.reg.gran&quot;, &quot;area&quot;, &quot;DIM&quot;)
 ISTAC_recursos.raw &lt;- meta |&gt;
   rows_update(info |&gt; select(id, all_of(columnas_datos)), by = &quot;id&quot;) |&gt;
@@ -694,7 +695,7 @@ ISTAC_recursos &lt;- ISTAC_recursos.raw |&gt;
 ISTAC_recursos.raw &lt;- select(ISTAC_recursos.raw, -tiempo)
 ISTAC_recursos &lt;- select(ISTAC_recursos, -tiempo)
 cat(&quot;Catálogo completo:&quot;, nrow(ISTAC_recursos.raw), &quot; catálogo filtrado:&quot;, nrow(ISTAC_recursos), &quot;\n&quot;)</code></pre>
-<pre><code>## Catálogo completo: 3565  catálogo filtrado: 208</code></pre>
+<pre><code>## Catálogo completo: 3578  catálogo filtrado: 216</code></pre>
 </div>
 <div id="resumen-del-catálogo" class="section level1" number="5">
 <h1><span class="header-section-number">5</span> Resumen del
@@ -729,29 +730,29 @@ tibble(
 <tbody>
 <tr class="odd">
 <td align="left">Datasets publicados desde 2024 (catálogo completo)</td>
-<td align="right">3565</td>
+<td align="right">3578</td>
 </tr>
 <tr class="even">
 <td align="left">Frecuencia reconocida y último dato en 2024 o
 después</td>
-<td align="right">2389</td>
+<td align="right">2420</td>
 </tr>
 <tr class="odd">
 <td align="left">Al menos la mitad de los periodos (se descargan sus
 datos)</td>
-<td align="right">1381</td>
+<td align="right">1402</td>
 </tr>
 <tr class="even">
 <td align="left">Con territorio, tiempo y valores numéricos</td>
-<td align="right">1164</td>
+<td align="right">1184</td>
 </tr>
 <tr class="odd">
 <td align="left">Periodos del criterio AEDV</td>
-<td align="right">691</td>
+<td align="right">716</td>
 </tr>
 <tr class="even">
 <td align="left">15 regiones o más (catálogo filtrado)</td>
-<td align="right">208</td>
+<td align="right">216</td>
 </tr>
 </tbody>
 </table>
@@ -774,7 +775,7 @@ full_join(count(ISTAC_recursos.raw, freq, name = &quot;completo&quot;), count(IS
 </tr>
 <tr class="even">
 <td align="left">D</td>
-<td align="right">15</td>
+<td align="right">17</td>
 <td align="right">1</td>
 </tr>
 <tr class="odd">
@@ -794,8 +795,8 @@ full_join(count(ISTAC_recursos.raw, freq, name = &quot;completo&quot;), count(IS
 </tr>
 <tr class="even">
 <td align="left">Y</td>
-<td align="right">2138</td>
-<td align="right">70</td>
+<td align="right">2149</td>
+<td align="right">78</td>
 </tr>
 <tr class="odd">
 <td align="left">NA</td>
@@ -817,12 +818,12 @@ full_join(count(ISTAC_recursos.raw, freq, name = &quot;completo&quot;), count(IS
 <tbody>
 <tr class="odd">
 <td align="left">CANA</td>
-<td align="right">1475</td>
+<td align="right">1477</td>
 <td align="right">NA</td>
 </tr>
 <tr class="even">
 <td align="left">CCAA</td>
-<td align="right">85</td>
+<td align="right">87</td>
 <td align="right">37</td>
 </tr>
 <tr class="odd">
@@ -847,8 +848,8 @@ full_join(count(ISTAC_recursos.raw, freq, name = &quot;completo&quot;), count(IS
 </tr>
 <tr class="odd">
 <td align="left">MUNI</td>
-<td align="right">448</td>
-<td align="right">135</td>
+<td align="right">457</td>
+<td align="right">143</td>
 </tr>
 <tr class="even">
 <td align="left">OTRO</td>
